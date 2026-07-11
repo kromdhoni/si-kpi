@@ -1,0 +1,120 @@
+import { collection, getDocs, query, where, addDoc, updateDoc } from 'firebase/firestore';
+import { db } from '../firebase';
+
+export type SholatStatus = 'tepat' | 'qadha' | 'tidak';
+
+export type JurnalEntry = {
+  nis: string;
+  tanggal: string;
+  subuh: SholatStatus;
+  dzuhur: SholatStatus;
+  ashar: SholatStatus;
+  maghrib: SholatStatus;
+  isya: SholatStatus;
+  dhuha: boolean;
+  istighosah: boolean;
+  dzuhur_guru?: SholatStatus;
+  ashar_guru?: SholatStatus;
+  dzuhur_locked?: boolean;
+  ashar_locked?: boolean;
+  ngaji?: string;
+  catatan_guru?: string;
+};
+
+export async function getAllJournals(days = 30): Promise<JurnalEntry[]> {
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+  const startStr = startDate.toISOString().slice(0, 10);
+
+  const q = query(
+    collection(db, 'journals'),
+    where('tanggal', '>=', startStr),
+  );
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => d.data() as JurnalEntry);
+}
+
+export async function getJournalsByNis(nis: string, days = 30): Promise<JurnalEntry[]> {
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+  const startStr = startDate.toISOString().slice(0, 10);
+
+  const q = query(collection(db, 'journals'), where('nis', '==', nis));
+  const snap = await getDocs(q);
+  return snap.docs
+    .map((doc) => doc.data() as JurnalEntry)
+    .filter((entry) => entry.tanggal >= startStr)
+    .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+}
+
+export type JurnalInput = {
+  tanggal: string;
+  subuh: SholatStatus;
+  dzuhur: SholatStatus;
+  ashar: SholatStatus;
+  maghrib: SholatStatus;
+  isya: SholatStatus;
+  dhuha: boolean;
+  istighosah: boolean;
+};
+
+export async function saveJournal(nis: string, entry: JurnalInput) {
+  const q = query(
+    collection(db, 'journals'),
+    where('nis', '==', nis),
+    where('tanggal', '==', entry.tanggal),
+  );
+  const snap = await getDocs(q);
+  if (snap.empty) {
+    await addDoc(collection(db, 'journals'), { nis, ...entry });
+  } else {
+    await updateDoc(snap.docs[0].ref, entry);
+  }
+}
+
+export type TeacherJournalInput = {
+  dzuhur_guru: SholatStatus | '';
+  ashar_guru: SholatStatus | '';
+  dzuhur_locked?: boolean;
+  ashar_locked?: boolean;
+  ngaji: string;
+  catatan_guru: string;
+};
+
+export async function saveTeacherJournal(nis: string, tanggal: string, data: TeacherJournalInput) {
+  const q = query(
+    collection(db, 'journals'),
+    where('nis', '==', nis),
+    where('tanggal', '==', tanggal),
+  );
+  const snap = await getDocs(q);
+  const payload: Record<string, unknown> = {};
+  if (data.dzuhur_guru) payload.dzuhur_guru = data.dzuhur_guru;
+  if (data.ashar_guru) payload.ashar_guru = data.ashar_guru;
+  if (data.dzuhur_locked !== undefined) payload.dzuhur_locked = data.dzuhur_locked;
+  if (data.ashar_locked !== undefined) payload.ashar_locked = data.ashar_locked;
+  if (data.ngaji) payload.ngaji = data.ngaji;
+  if (data.catatan_guru) payload.catatan_guru = data.catatan_guru;
+
+  if (snap.empty) {
+    await addDoc(collection(db, 'journals'), { nis, tanggal, ...payload });
+  } else {
+    await updateDoc(snap.docs[0].ref, payload);
+  }
+}
+
+export async function getTodayJournals(): Promise<JurnalEntry[]> {
+  const today = new Date().toISOString().slice(0, 10);
+  const q = query(collection(db, 'journals'), where('tanggal', '==', today));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => d.data() as JurnalEntry);
+}
+
+export async function getStudentsByClass(kelas: string): Promise<Array<{ nis: string; nama: string; kelas: string }>> {
+  const q = query(collection(db, 'users'), where('kelas', '==', kelas), where('role', '==', 'siswa'));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => {
+    const data = d.data();
+    return { nis: data.nis, nama: data.nama, kelas: data.kelas };
+  });
+}

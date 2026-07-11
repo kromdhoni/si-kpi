@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuth() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function hasRole(role) {
+      return isAuth() && getUserRole() == role;
+    }
+
+    function isGuruOrAdmin() {
+      return hasRole('guru-admin');
+    }
+
+    match /users/{userId} {
+      allow read: if isAuth() && (
+        request.auth.uid == userId || isGuruOrAdmin()
+      );
+      allow create: if isAuth() && (
+        request.auth.uid == userId || isGuruOrAdmin()
+      );
+      allow update: if isAuth() && (
+        request.auth.uid == userId || isGuruOrAdmin()
+      );
+      allow delete: if isGuruOrAdmin();
+    }
+
+    match /journals/{journalId} {
+      allow read: if isAuth() && (
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nis == resource.data.nis) ||
+        isGuruOrAdmin()
+      );
+      allow create: if isAuth() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nis == request.resource.data.nis
+      );
+      allow update: if isAuth() && (
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nis == resource.data.nis) ||
+        isGuruOrAdmin()
+      );
+      allow delete: if isGuruOrAdmin();
+    }
+  }
+}

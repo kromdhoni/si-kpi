@@ -1,0 +1,323 @@
+type SholatStatus = 'tepat' | 'qadha' | 'tidak';
+
+type JurnalHarian = {
+  tanggal: string;
+  subuh: SholatStatus;
+  dzuhur: SholatStatus;
+  ashar: SholatStatus;
+  maghrib: SholatStatus;
+  isya: SholatStatus;
+  dhuha: boolean;
+  istighosah: boolean;
+};
+
+export type DemoStudent = {
+  nis: string;
+  name: string;
+  kelas: string;
+  jurnal: JurnalHarian[];
+};
+
+function randomStatus(tepatWeight = 0.6, qadhaWeight = 0.25): SholatStatus {
+  const r = Math.random();
+  if (r < tepatWeight) return 'tepat';
+  if (r < tepatWeight + qadhaWeight) return 'qadha';
+  return 'tidak';
+}
+
+function generateJurnal(days: number): JurnalHarian[] {
+  const result: JurnalHarian[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const tanggal = d.toISOString().slice(0, 10);
+    result.push({
+      tanggal,
+      subuh: randomStatus(),
+      dzuhur: randomStatus(0.7),
+      ashar: randomStatus(0.7),
+      maghrib: randomStatus(0.75),
+      isya: randomStatus(0.65),
+      dhuha: Math.random() < 0.6,
+      istighosah: Math.random() < 0.5,
+    });
+  }
+  return result;
+}
+
+const classData: Record<string, string[]> = {
+  'XI TJKT': [
+    'ADINDA DWI SALSABILA',
+    'AHMAD MIQDAR ZULFIKAR',
+    'AKHMAD YULIANTO CAHYONO ADI',
+    'ARGA ALFIAN AGUSTINO',
+    'DESTA ZARQY AMALIYAH',
+    'EVAN SETIAWAN',
+    'GADIS NAZWA AINIS RACHAM',
+    'HILMI AHMAD KHOLIL',
+    'LIAN NOVIA MUSLIM',
+    'M. FITRAH UBAIDILLAH',
+    'M. SEFTYAN AUNUR ROHMAN',
+    'MUHAMMAD ZIDAN AMRULLOH',
+    'MUKHAMMAT WAHYU DWI SAPUTRA',
+    'RAKA SETIYAWAN',
+    'REHAN SEBASTIAN SALIM',
+    'REZA HIJROTUL ISLAMIYAH',
+    'ERICK RAFFISHA PUTRA PRATAMA',
+    'NATASYA VIVIANA AVIVA',
+  ],
+  'XI TKRO 1': [
+    'ABDUL WAHAB',
+    'ACHMAD LUKMAN NUR AFANDI',
+    'ACHMAD RENNO FIRANSYAH PUTRA',
+    'ACHMAD RIZAL ZULIANTO',
+    'ADITYA SETIAWAN',
+    'AHCMAT MUHAJIR',
+    'AHMAD DIKI SANTOSO',
+    'AHMAD FEBIANTO AGUSTINA',
+    'AHMAD IBRAHIM',
+    'AHMAD IKMALUDIN ARSAFI',
+    'AHMAD RIFKI FIRMANSYAH',
+    'AHMAD ZENDI SAPUTRA',
+    'ALFAN WAHYU OCTA',
+    'ALFIN WAHYU OCTA',
+    'ALHABSI ALFIAN SUSENO',
+    'ALI NUR FAIZIN',
+    'ALIF ARDIANSYAH SAPUTRA',
+    'ALVIAN DWI PERMANA',
+    'ALVINO NAUVAL DZAKI',
+    'BAMBANG ARDIANSYAH PUTRA',
+    'BARA BAJA ANDROMEDA',
+    'BIMA ADE JABBARUDIN AKBAR',
+    'CATUR PUTRA ADI NATA',
+    'DIMAS ANDRIAN MAULANA PUTRA',
+    'DINO ANJASARI',
+    'DION ADIT YULIANTO',
+    'DYGTO FAUSTA YUDHISTIRA',
+    'FAHRI ADITYA PUTRA PRATAMA',
+    'FAISAL IBRAHIM',
+    'FAIZUL ANWAR ALGIFARI',
+    'FAJAR DWIE FEBRIANTOH',
+    'MUHAMMAD HANAFI SETIAWA',
+    'OVINO ANDRA PUTRA',
+  ],
+  'XI TKRO 2': [
+    'FARHAN HIDAYATULLOH RAMADHAN',
+    'FERI DWI ALDI',
+    'FERNANDA HANSYARAJ',
+    'GANNI TAKBIRON FIRSATULLOH',
+    'HAFID DARMA MAULANA',
+    'HAFIZ LAROOYBAVI PASA',
+    'HERI DWI PRASETIO',
+    'IMAM ARROYYAN',
+    'IQBAL DWI JULIANTO',
+    'ISYROQI RAMADHANI',
+    'KUS DWI JUNEADI ROHITS WAHYUDI',
+    'LUTFI FIQHAN FIDDIN',
+    'LUTFI HERIANTO',
+    'M. ALIF ROMANSYAH AL FARUQ',
+    'M. ARIEL SUNANDRI',
+    'M. NASRIL HUDA',
+    'M. PRAZ ARGANA',
+    'M. RAJA ALI AZIZ',
+    'M. RANGGA HIDAYAH RAMADHANI',
+    'M. RISKI MAULANA PUTRA',
+    'M. SHOBIB AS SYAFA',
+    'MIFTAKHUR ROZAK',
+    'MISBAHRUL ULUM',
+    'MOCHAMAD NAZRIL ARIYA BIMA',
+    'MOHAMMAD AKBAR A',
+    'MOHAMMAD IRFANSYAH',
+    'MUCHAMMAD DEDIK KURNIAWAN',
+    'MUCHAMMAD REYHAN ARDIANSYAH',
+    'MUHAMAD ARIF ARDIANSYAH',
+    'MUHAMMAD ADBUL RASYID',
+    'MUHAMMAD ADITYA SAPUTRA',
+    'RAHMAT RAMADHAN',
+    'MUHAMMAD GALIH NAUFALHUDIN',
+  ],
+  'XI TKRO 3': [
+    'ACHMAD BIHAQI',
+    'AGYES ZULVIAR',
+    'FABIAN REZAN NAXEL',
+    'GABRIELLE ROMANS PUTRA WIBOWO',
+    'M. YUSUF IDUL ADHA',
+    'MUHAMMAD CHOIRI',
+    'MUHAMMAD DUTA SETIAWAN',
+    'MUHAMMAD HAFIAN KHAMLUL FAQIH',
+    'MUHAMMAD MAULANA ZAKARIA',
+    'MUHAMMAD NUZULUL RAHMADHANI',
+    'MUHAMMAD RAJIB',
+    'MUHAMMAD RIFKI HISAM',
+    'MUHAMMAD RIZKI',
+    'MUHAMMAD SYAFAAT RAMADHAN',
+    'NICOLAS SAPUTRA',
+    'NOVAN PANDYA PRATAMA',
+    'NUR FAIZIN PUTRA ARDITA MUCHSIN',
+    'PRAKASYA WAHYU PRATAMA',
+    'RADHO TRIANTANA',
+    'RADIT ARDIANSYAH',
+    'RADITYA GALIH PRATAMA',
+    'RADITYA YUGA PRATAMA',
+    'RAFA ARDIANYAH',
+    'RAFAEL RANDIKA RAFANDI PUTRA',
+    'RAFI DWI ANDHIKA',
+    'RANGGA ALFITO',
+    'REHAN ADI DEWANGGA PRANATA',
+    'RIZAL FATKHUR ROKHMAN',
+    'ROHMAT RISKI SUGIARTO',
+    'SYAM SURYA ADI ERLINGO',
+    'TAUFIK BASTIAN',
+    'ZUAN WISNU WARDANA',
+  ],
+  'XII TJKT': [
+    'ABDUL ROZAK',
+    'ABU ROFFI DAFA RAMADHANI',
+    'ADITIYA PUTRA PRATAMA',
+    'AGUS STYO BUDI',
+    'AKBAR HAVID RAMADHAN',
+    'ANDIN PUTRI AGNESIA R',
+    'ARINA ALVA RAHMATIKA',
+    'ARISTA ANA PUTRI',
+    'AYU NOVIYANTI',
+    'DANYS ASPRIYANINGSIH',
+    'DIMAS KUSUMA PUTRA',
+    'FABIAN PUTRA PRATAMA',
+    'FANDIEGO ARVA AL AKBAR',
+    'FIRA DEWI LASMANA',
+    'GALOH HUSONO ADI',
+    'HILMI YAHYA ABADI',
+    'INTAN NUR AINI',
+    'MUHAMMAD AINUL MUZAKI',
+    'MUHAMMAD AKBAR SAMPURNO',
+    'MUHAMMAD ANDIKA PRATAMA',
+    'MUHAMMAD DAVA RAHMA AULIA',
+    'MUHAMMAD HAFID FAIKHI',
+    'PUTRI AYU WULANDHARI',
+    'PUTRI NAJWA SALSABILA',
+    'PUTRI NUR HAYATI',
+    'REGA ARDIAS ARDIANTO',
+    'RENATA DWI FEBRI HAPSARI',
+    'RENDI PUJI JULIANINGSIH',
+    'RENDY EKA ADITYA',
+    'RISMA RAMADHANI',
+    'SAFIRA PUTRI CAHYA NINGRUM',
+    'TONI FERDIYANSAH',
+    'WIWIT AURA SAGITA',
+    'ZAHROTHUSSYTA RAHMAWATI',
+    'WAHYU AGUNG SANTOSO',
+  ],
+  'XII TKRO 1': [
+    'AFIFUDIN FIHZA PRIYANTO',
+    'AHMAD FAHRI NUR ILHAM',
+    'AHMAD HAFIDL AL-JAMIL',
+    'AHMAD JUAN ALIEFFIRANO',
+    'AHMAD ZIDAN AL FAIS',
+    'AL HADI SUSANTO',
+    'ALIEF MUHAMMAD IBRAHIM',
+    'ANAS RUDIN ABDULLOH',
+    'ANDIKA PUTRA PRASTIYA',
+    'ARGA MAHESA PERATAMA',
+    'ARMAN BAGUS PUTRA',
+    'ARVAL ANDI FIRMANSYAH',
+    'ARVAN AGUSTINO SEPTIYANTO',
+    'AZIZ REHAN YOGA PRATAMA',
+    'BAGUS BUDI ARDIYAN SAH',
+    'BAYU AJI KUSUMA',
+    'BIMO ZEKY HERMAWAN',
+    'DAFIN BARA ADITIYA',
+    'DAVA ARISKA PRATAMA',
+    'DENNISA HAFIZ PRATAMA',
+    'DINDA RIKO ADI SAPUTRA',
+    'DWI HERU PRASETIYO',
+    'DWI RAHMAT ISWANDIONO',
+    'DZIDANE MAULANA',
+    'EDHO ANDIKA PUTRA',
+    'IDFAN ASRIL RIDWANSYAH',
+    'M. RIZKY YOHGANES JUNIVIO S',
+    'MUHAMMAD ADITYA PRATAMA',
+    'MUHAMMAD ALI IRFAN',
+  ],
+  'XII TKRO 2': [
+    'FABIAN DAFA ARBIANSYAH',
+    'FAREL ADI ADHA',
+    'FARREL ABHIPRAYA PUTRA A',
+    'GALIH WAHYU ARDIANSYAH',
+    'IMAM SHOFRIAJI',
+    'IMAM SYAFI\'I',
+    'IQBAL NUR RIDHO',
+    'KAMIS ABI BIANTORO',
+    'LOUIS PUTRA PRAMESWARA',
+    'M GILANG ADI SAUMA',
+    'M. AKBAR RAMADANI',
+    'M. GUNTUR BAWONO',
+    'M. NANDA RAMADANI',
+    'M. RIVALDO PRASTIYO BUDI',
+    'M. ZUDHA PRATAMA P',
+    'M. FAHRI NUR CAHYO',
+    'M. NABIL RASYAD W',
+    'M. RHAVA DANESKIE',
+    'M. SYAFIQ AL AR ZAQI',
+    'M. SYIFA UL KHULUQ',
+    'MOCH. BASHIR',
+    'MOCHAMAD AGUNG LASTIYO',
+    'MOCHAMAD DIMAS FATHUR R',
+    'MOCHAMAD FAUZAN MANYILA',
+    'MUCHAMAD DAVA PERDANA',
+    'MUHAMAD ADAM SETIAWAN',
+    'MUHAMMAD RAFFI CAHYO S',
+    'MUHAMMAD RIKO SAPUTRO',
+    'YOGI ARINGGAH PUTRA',
+  ],
+  'XII TKRO 3': [
+    'GALANG ARYA PUTRA',
+    'M. CALVIN DWI ALDIANSYAH',
+    'M. DWI BAGUS SAPUTRA',
+    'M. FAHRI ABDUL KARIM',
+    'M. FANDI HIDAYATULLOH',
+    'M. FARHAN SEFTIO RAMADHANI',
+    'M. REYHAN DWI ANDIKA',
+    'M. RIFQI KUKUH AKBAR S',
+    'M. RIFQI PUGUH AKBAR S',
+    'MUHAMMAD AZKA PRATAMA',
+    'MUHAMMAD DWI ANDRIAN',
+    'MUHAMMAD ERDA RAMADHANI',
+    'NUR MUHAMAD IBRAHIM',
+    'PUJI SETIAWAN',
+    'RAHMAD ANDRIAN ARIFIN',
+    'RANGGA DANY SAPUTRA',
+    'REIVAL MEI HERMAWAN',
+    'RIZKI DWI SYAPUTRA',
+    'ROBERT THEO DWI HARIANTO',
+    'ROHMAD HADI SUYANTO',
+    'SASMITA NUGRAHA',
+    'VILDAYULIANTO',
+    'ZAKI NUZULUL AMRULLOH',
+    'ZIDAN AFRIAN GALIH W',
+    'DENIS JULIAN SAPUTRA',
+    'MUHAMMAD HENDRA FIRMANSYAH',
+    'RIYAN SUBEKTI',
+    'BAGUS SATRIA MAHARDIKA',
+  ],
+};
+
+export const classList = Object.keys(classData);
+
+let nisCounter = 1;
+function buildStudent(name: string, kelas: string): DemoStudent {
+  return {
+    nis: `2024${String(nisCounter++).padStart(4, '0')}`,
+    name,
+    kelas,
+    jurnal: generateJurnal(30),
+  };
+}
+
+export const studentsByClass: Record<string, DemoStudent[]> = {};
+for (const [kelas, names] of Object.entries(classData)) {
+  studentsByClass[kelas] = names.map((n) => buildStudent(n, kelas));
+}
+
+export const demoStudents: DemoStudent[] = Object.values(studentsByClass).flat();
+
+export const studentAhmad = demoStudents[0];

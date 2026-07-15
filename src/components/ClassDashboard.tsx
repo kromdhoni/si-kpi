@@ -34,7 +34,7 @@ export function ClassDashboard({ students }: ClassDashboardProps) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-5">
+      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
         <h2 className="text-2xl font-extrabold">Rekap Kepatuhan Kelas</h2>
         <p className="mt-1 text-sm text-primary/70">
           {students[0]?.kelas} • {students.length} siswa
@@ -42,34 +42,34 @@ export function ClassDashboard({ students }: ClassDashboardProps) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-3xl border border-[#C8A95B]/25 bg-[#003326] p-5 text-center">
-          <TrendingUp aria-hidden="true" className="mx-auto h-8 w-8 text-[#C8A95B]" />
+        <div className="rounded-3xl border border-gold/25 bg-surface p-5 text-center">
+          <TrendingUp aria-hidden="true" className="mx-auto h-8 w-8 text-gold" />
           <p className="mt-3 text-3xl font-extrabold text-primary">{classStats.avgPct}%</p>
           <p className="mt-1 text-sm text-primary/60">Rata-rata Kelas</p>
-          <div className="mt-3 h-2 rounded-full bg-[#001a14]">
+          <div className="mt-3 h-2 rounded-full bg-surface-dark">
             <div
-              className="h-2 rounded-full bg-[#78B96A] transition-all"
+              className="h-2 rounded-full bg-success transition-all"
               style={{ width: `${classStats.avgPct}%` }}
             />
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#C8A95B]/25 bg-[#003326] p-5 text-center">
-          <Users aria-hidden="true" className="mx-auto h-8 w-8 text-[#C8A95B]" />
+        <div className="rounded-3xl border border-gold/25 bg-surface p-5 text-center">
+          <Users aria-hidden="true" className="mx-auto h-8 w-8 text-gold" />
           <p className="mt-3 text-3xl font-extrabold text-primary">{students.length}</p>
           <p className="mt-1 text-sm text-primary/60">Total Siswa</p>
         </div>
 
-        <div className="rounded-3xl border border-[#C8A95B]/25 bg-[#003326] p-5 text-center">
-          <Award aria-hidden="true" className="mx-auto h-8 w-8 text-[#C8A95B]" />
-          <p className="mt-3 text-2xl font-extrabold text-[#C8A95B]">
+        <div className="rounded-3xl border border-gold/25 bg-surface p-5 text-center">
+          <Award aria-hidden="true" className="mx-auto h-8 w-8 text-gold" />
+          <p className="mt-3 text-2xl font-extrabold text-gold">
             {classStats.top5[0]?.name.split(' ')[0]}
           </p>
           <p className="mt-1 text-sm text-primary/60">Peringkat 1 • {classStats.top5[0]?.pct}%</p>
         </div>
       </div>
 
-      <div className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-5">
+      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
         <h3 className="mb-4 text-lg font-bold">Kepatuhan per Siswa</h3>
         <div className="space-y-3">
           {classStats.perSiswa.map((s, i) => (
@@ -80,9 +80,9 @@ export function ClassDashboard({ students }: ClassDashboardProps) {
                   <span className="font-bold text-primary">{s.name}</span>
                   <span className="text-xs text-primary/60">{s.pct}%</span>
                 </div>
-                <div className="mt-1 h-2 rounded-full bg-[#001a14]">
+                <div className="mt-1 h-2 rounded-full bg-surface-dark">
                   <div
-                    className="h-2 rounded-full bg-gradient-to-r from-[#C8A95B] to-[#78B96A] transition-all"
+                    className="h-2 rounded-full bg-gradient-to-r from-gold to-success transition-all"
                     style={{ width: `${(s.pct / barMax) * 100}%` }}
                   />
                 </div>
@@ -92,7 +92,7 @@ export function ClassDashboard({ students }: ClassDashboardProps) {
         </div>
       </div>
 
-      <div className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-5">
+      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
         <h3 className="mb-4 text-lg font-bold">5 Besar</h3>
         <div className="space-y-3">
           {classStats.top5.map((s, i) => {
@@ -100,13 +100,13 @@ export function ClassDashboard({ students }: ClassDashboardProps) {
             return (
               <div
                 key={s.nis}
-                className="flex items-center justify-between rounded-2xl border border-[#C8A95B]/20 bg-[#00281f] px-4 py-3"
+                className="flex items-center justify-between rounded-2xl border border-gold/20 bg-surface-elevated px-4 py-3"
               >
                 <span className="flex items-center gap-3">
                   <span className="text-xl">{medals[i] || `#${i + 1}`}</span>
                   <span className="text-sm font-bold text-primary">{s.name}</span>
                 </span>
-                <span className="text-lg font-extrabold text-[#78B96A]">{s.pct}%</span>
+                <span className="text-lg font-extrabold text-success">{s.pct}%</span>
               </div>
             );
           })}

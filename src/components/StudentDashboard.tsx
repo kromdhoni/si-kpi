@@ -99,11 +99,11 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-5">
+      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
         <h2 className="text-2xl font-extrabold">Selamat datang, {student.name}</h2>
         <p className="mt-1 text-sm text-primary/70">{student.kelas} • NIS: {student.nis}</p>
         {stats.streak >= 3 && (
-          <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#C8A95B]/15 px-4 py-1.5 text-sm font-bold text-[#C8A95B]">
+          <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-gold/15 px-4 py-1.5 text-sm font-bold text-gold">
             <Flame aria-hidden="true" className="h-5 w-5" />
             Streak {stats.streak} hari berturut-turut!
           </p>
@@ -111,44 +111,44 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-3xl border border-[#C8A95B]/25 bg-[#003326] p-5 text-center">
-          <Target aria-hidden="true" className="mx-auto h-8 w-8 text-[#C8A95B]" />
+        <div className="rounded-3xl border border-gold/25 bg-surface p-5 text-center">
+          <Target aria-hidden="true" className="mx-auto h-8 w-8 text-gold" />
           <p className="mt-3 text-3xl font-extrabold text-primary">{stats.tepatPct}%</p>
           <p className="mt-1 text-sm text-primary/60">Sholat Tepat Waktu</p>
-          <div className="mt-3 h-2 rounded-full bg-[#001a14]">
+          <div className="mt-3 h-2 rounded-full bg-surface-dark">
             <div
-              className="h-2 rounded-full bg-[#78B96A] transition-all"
+              className="h-2 rounded-full bg-success transition-all"
               style={{ width: `${stats.tepatPct}%` }}
             />
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#C8A95B]/25 bg-[#003326] p-5 text-center">
-          <CalendarDays aria-hidden="true" className="mx-auto h-8 w-8 text-[#C8A95B]" />
+        <div className="rounded-3xl border border-gold/25 bg-surface p-5 text-center">
+          <CalendarDays aria-hidden="true" className="mx-auto h-8 w-8 text-gold" />
           <p className="mt-3 text-3xl font-extrabold text-primary">{stats.dhuhaPct}%</p>
           <p className="mt-1 text-sm text-primary/60">Dhuha</p>
-          <div className="mt-3 h-2 rounded-full bg-[#001a14]">
+          <div className="mt-3 h-2 rounded-full bg-surface-dark">
             <div
-              className="h-2 rounded-full bg-[#C8A95B] transition-all"
+              className="h-2 rounded-full bg-gold transition-all"
               style={{ width: `${stats.dhuhaPct}%` }}
             />
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#C8A95B]/25 bg-[#003326] p-5 text-center">
-          <FireExtinguisher aria-hidden="true" className="mx-auto h-8 w-8 text-[#C8A95B]" />
+        <div className="rounded-3xl border border-gold/25 bg-surface p-5 text-center">
+          <FireExtinguisher aria-hidden="true" className="mx-auto h-8 w-8 text-gold" />
           <p className="mt-3 text-3xl font-extrabold text-primary">{stats.istighosahPct}%</p>
           <p className="mt-1 text-sm text-primary/60">Istighosah</p>
-          <div className="mt-3 h-2 rounded-full bg-[#001a14]">
+          <div className="mt-3 h-2 rounded-full bg-surface-dark">
             <div
-              className="h-2 rounded-full bg-[#F7E7B5] transition-all"
+              className="h-2 rounded-full bg-gold-bright transition-all"
               style={{ width: `${stats.istighosahPct}%` }}
             />
           </div>
         </div>
       </div>
 
-      <div className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-5">
+      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
         <h3 className="mb-4 text-lg font-bold">
           {now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
         </h3>
@@ -163,11 +163,11 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
                 d.status === 'kosong'
                   ? 'text-primary/20'
                   : d.status === 'tepat'
-                    ? 'bg-[#78B96A]/30 text-[#78B96A]'
+                    ? 'bg-success/30 text-success'
                     : d.status === 'qadha'
-                      ? 'bg-[#C8A95B]/30 text-[#C8A95B]'
+                      ? 'bg-gold/30 text-gold'
                       : d.status === 'campur'
-                        ? 'bg-[#C8A95B]/20 text-[#C8A95B]'
+                        ? 'bg-gold/20 text-gold'
                         : 'bg-red-500/20 text-red-400'
               }`}
             >
@@ -177,10 +177,10 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
         </div>
         <div className="mt-3 flex flex-wrap gap-4 text-xs text-primary/60">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-[#78B96A]/30" /> Tepat
+            <span className="h-3 w-3 rounded bg-success/30" /> Tepat
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-[#C8A95B]/30" /> Campur/Qadha
+            <span className="h-3 w-3 rounded bg-gold/30" /> Campur/Qadha
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-3 w-3 rounded bg-red-500/20" /> Tidak
@@ -188,7 +188,7 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
         </div>
       </div>
 
-      <div className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-5">
+      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
         <h3 className="mb-4 text-lg font-bold">7 Hari Terakhir</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-center text-sm">
@@ -206,12 +206,12 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
             <tbody>
               {weekData.map((hari) => {
                 const statusBadge = (s: string) => {
-                  if (s === 'tepat') return <span className="text-[#78B96A]">✓</span>;
-                  if (s === 'qadha') return <span className="text-[#C8A95B]">↻</span>;
+                  if (s === 'tepat') return <span className="text-success">✓</span>;
+                  if (s === 'qadha') return <span className="text-gold">↻</span>;
                   return <span className="text-red-400">✗</span>;
                 };
                 return (
-                  <tr key={hari.tanggal} className="border-t border-[#C8A95B]/10">
+                  <tr key={hari.tanggal} className="border-t border-gold/10">
                     <td className="p-2 text-left text-xs text-primary/60">
                       {new Date(hari.tanggal).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' })}
                     </td>
@@ -220,7 +220,7 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
                     <td className="p-2">{statusBadge(hari.ashar)}</td>
                     <td className="p-2">{statusBadge(hari.maghrib)}</td>
                     <td className="p-2">{statusBadge(hari.isya)}</td>
-                    <td className="p-2">{hari.dhuha ? <span className="text-[#78B96A]">✓</span> : <span className="text-red-400">✗</span>}</td>
+                    <td className="p-2">{hari.dhuha ? <span className="text-success">✓</span> : <span className="text-red-400">✗</span>}</td>
                   </tr>
                 );
               })}

@@ -16,6 +16,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { classRosters, totalStudents } from '../data/students';
 import type { PortalKey } from './LoginPortalButton';
@@ -39,21 +40,31 @@ const portalTitles: Record<PortalKey, string> = {
 };
 
 export function PortalWorkspace({ activePortal, profile, onClose }: PortalWorkspaceProps) {
-  if (!activePortal) {
-    return null;
-  }
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="portal-title"
-      className="fixed inset-0 z-[100] flex items-end bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-6"
-    >
-      <div className="mx-auto max-h-[92dvh] w-full max-w-6xl overflow-y-auto rounded-[2rem] border border-[#C8A95B]/55 bg-[#00281f] p-4 text-[#E1E0CC] shadow-[0_30px_120px_rgba(0,0,0,0.65)] sm:p-6">
-        <header className="flex items-start justify-between gap-4 border-b border-[#C8A95B]/25 pb-4">
+    <AnimatePresence>
+      {activePortal && (
+        <motion.div
+          key="portal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="portal-title"
+          className="fixed inset-0 z-[100] flex items-end bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-6"
+        >
+          <motion.div
+            key="portal-content"
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="mx-auto max-h-[92dvh] w-full max-w-6xl overflow-y-auto rounded-[2rem] border border-gold/55 bg-surface-elevated p-4 text-primary shadow-[0_30px_120px_rgba(0,0,0,0.65)] sm:p-6"
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-gold/25 pb-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#C8A95B]">
+            <p className="text-xs font-bold uppercase tracking-[0.28em] text-gold">
               SI-KPI
             </p>
             <h2 id="portal-title" className="mt-2 text-2xl font-extrabold sm:text-3xl">
@@ -64,7 +75,7 @@ export function PortalWorkspace({ activePortal, profile, onClose }: PortalWorksp
             type="button"
             onClick={onClose}
             aria-label="Tutup portal"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C8A95B]/40 bg-black/20 text-primary transition hover:bg-[#C8A95B]/10"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-black/20 text-primary transition hover:bg-gold/10"
           >
             <X aria-hidden="true" className="h-5 w-5" />
           </button>
@@ -75,10 +86,12 @@ export function PortalWorkspace({ activePortal, profile, onClose }: PortalWorksp
           {activePortal === 'orang-tua' ? <ParentPortal profile={profile} /> : null}
           {activePortal === 'guru-admin' ? <TeacherPortal profile={profile} onClose={onClose} /> : null}
         </div>
-      </div>
-    </div>
-  );
-}
+        </motion.div>
+        </motion.div>
+        )}
+        </AnimatePresence>
+        );
+        }
 
 function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onClose: () => void }) {
   const { logout } = useAuth();
@@ -94,7 +107,7 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
   const [saved, setSaved] = useState(false);
   const [isUtilitiesOpen, setIsUtilitiesOpen] = useState(false);
   const [todayForm, setTodayForm] = useState({
-    subuh: 'belum', dzuhur: 'belum', ashar: 'belum', maghrib: 'belum', isya: 'belum', dhuha: false, istighosah: false,
+    subuh: 'tidak', dzuhur: 'tidak', ashar: 'tidak', maghrib: 'tidak', isya: 'tidak', dhuha: false, istighosah: false,
   });
 
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -127,7 +140,7 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
   const asharLocked = todayEntry?.ashar_locked ?? false;
 
   const handleSave = useCallback(async () => {
-    if (!studentNis) return;
+    if (!studentNis || !profile?.uid) return;
     setSaving(true);
     try {
       const { saveJournal } = await import('../utils/firestore');
@@ -135,7 +148,7 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
       // Don't overwrite teacher-locked fields
       if (dzuhurLocked) { delete payload.dzuhur; }
       if (asharLocked) { delete payload.ashar; }
-      await saveJournal(studentNis, payload);
+      await saveJournal(studentNis, profile.uid, payload);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
       const data = await import('../utils/firestore').then((m) => m.getJournalsByNis(studentNis));
@@ -144,7 +157,7 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
       // silent
     }
     setSaving(false);
-  }, [studentNis, todayStr, todayForm, dzuhurLocked, asharLocked]);
+  }, [studentNis, profile?.uid, todayStr, todayForm, dzuhurLocked, asharLocked]);
 
   const prayerStatuses = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'] as const;
 
@@ -198,22 +211,60 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 text-primary/60">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#C8A95B] border-t-transparent" />
-        <span className="ml-3">Memuat data...</span>
+      <div className="animate-pulse space-y-5" aria-label="Memuat data portal siswa">
+        {/* Greeting card skeleton */}
+        <div className="rounded-3xl border border-gold/35 bg-surface/50 p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex-1 space-y-3">
+              <div className="h-7 w-64 rounded bg-surface-dark" />
+              <div className="h-4 w-48 rounded bg-surface-dark" />
+            </div>
+            <div className="h-10 w-24 rounded-xl bg-surface-dark" />
+          </div>
+        </div>
+        {/* Journal form skeleton */}
+        <div className="rounded-3xl border border-gold/35 bg-surface/50 p-5">
+          <div className="mb-4 h-5 w-40 rounded bg-surface-dark" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="rounded-2xl border border-primary/10 bg-black/15 p-3">
+                <div className="mb-2 h-4 w-16 rounded bg-surface-dark" />
+                <div className="h-11 w-full rounded-xl bg-surface-dark" />
+              </div>
+            ))}
+            <div className="rounded-2xl border border-primary/10 bg-black/15 p-3">
+              <div className="h-5 w-16 rounded bg-surface-dark" />
+            </div>
+            <div className="rounded-2xl border border-primary/10 bg-black/15 p-3">
+              <div className="h-5 w-24 rounded bg-surface-dark" />
+            </div>
+          </div>
+          <div className="mt-5 h-12 w-44 rounded-xl bg-surface-dark" />
+        </div>
+        {/* Stat cards skeleton */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="rounded-3xl border border-gold/25 bg-surface/50 p-5 text-center">
+              <div className="mx-auto h-8 w-8 rounded-full bg-surface-dark" />
+              <div className="mt-3 mx-auto h-8 w-20 rounded bg-surface-dark" />
+              <div className="mt-2 mx-auto h-4 w-28 rounded bg-surface-dark" />
+              <div className="mt-3 h-2 w-full rounded-full bg-surface-dark" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-5">
-      <div className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-5">
+      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-2xl font-extrabold">Selamat datang, {studentName}</h2>
             <p className="mt-1 text-sm text-primary/70">{studentClass} • NIS: {studentNis}</p>
             {stats.streak >= 3 ? (
-              <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#C8A95B]/15 px-4 py-1.5 text-sm font-bold text-[#C8A95B]">
+              <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-gold/15 px-4 py-1.5 text-sm font-bold text-gold">
                 <Flame aria-hidden="true" className="h-5 w-5" />
                 Streak {stats.streak} hari berturut-turut!
               </p>
@@ -230,29 +281,28 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
         </div>
       </div>
 
-      <div className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-5">
+      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
         <h3 className="mb-4 text-lg font-bold">Jurnal Hari Ini</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           {prayerStatuses.map((key) => {
             const locked = key === 'dzuhur' ? dzuhurLocked : key === 'ashar' ? asharLocked : false;
             const guruValue = key === 'dzuhur' ? todayEntry?.dzuhur_guru : key === 'ashar' ? todayEntry?.ashar_guru : null;
             return (
-              <label key={key} className={`rounded-2xl border ${locked ? 'border-[#C8A95B]/50 bg-[#C8A95B]/10' : 'border-primary/10 bg-black/15'} p-3 text-sm`}>
+              <label key={key} className={`rounded-2xl border ${locked ? 'border-gold/50 bg-gold/10' : 'border-primary/10 bg-black/15'} p-3 text-sm`}>
                 <span className="mb-2 flex items-center gap-1.5 font-bold capitalize">
                   {key}
-                  {locked ? <Lock aria-hidden="true" className="h-3 w-3 text-[#C8A95B]" /> : null}
+                  {locked ? <Lock aria-hidden="true" className="h-3 w-3 text-gold" /> : null}
                 </span>
                 {locked ? (
-                  <div className="flex min-h-11 items-center rounded-xl border border-[#C8A95B]/25 bg-[#001a14] px-3 text-sm font-bold text-[#C8A95B]">
+                  <div className="flex min-h-11 items-center rounded-xl border border-gold/25 bg-surface-dark px-3 text-sm font-bold text-gold">
                     {guruValue === 'tepat' ? 'Tepat waktu (dari guru)' : guruValue === 'qadha' ? 'Qadha (dari guru)' : guruValue === 'tidak' ? 'Tidak sholat (dari guru)' : '-'}
                   </div>
                 ) : (
                   <select
                     value={todayForm[key]}
                     onChange={(e) => setTodayForm((f) => ({ ...f, [key]: e.target.value }))}
-                    className="min-h-11 w-full rounded-xl border border-[#C8A95B]/25 bg-[#001a14] px-3 text-primary"
+                    className="min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
                   >
-                    <option value="belum">Belum diisi</option>
                     <option value="tepat">Tepat waktu</option>
                     <option value="qadha">Qadha</option>
                     <option value="tidak">Tidak sholat</option>
@@ -266,7 +316,7 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
               type="checkbox"
               checked={todayForm.dhuha}
               onChange={(e) => setTodayForm((f) => ({ ...f, dhuha: e.target.checked }))}
-              className="h-5 w-5 accent-[#C8A95B]"
+              className="h-5 w-5 accent-gold"
             />
             <span className="font-bold">Dhuha</span>
           </label>
@@ -275,7 +325,7 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
               type="checkbox"
               checked={todayForm.istighosah}
               onChange={(e) => setTodayForm((f) => ({ ...f, istighosah: e.target.checked }))}
-              className="h-5 w-5 accent-[#C8A95B]"
+              className="h-5 w-5 accent-gold"
             />
             <span className="font-bold">Istighosah</span>
           </label>
@@ -284,19 +334,19 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#C8A95B] px-5 font-extrabold text-[#062017] transition hover:bg-[#d4b96a] disabled:opacity-50"
+          className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold px-5 font-extrabold text-on-gold transition hover:bg-gold-light disabled:opacity-50"
         >
           {saving ? 'Menyimpan...' : saved ? 'Tersimpan ✓' : <><CheckCircle2 aria-hidden="true" className="h-5 w-5" /> Simpan Jurnal</>}
         </button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard icon={Target} value={`${stats.tepatPct}%`} label="Sholat Tepat Waktu" barColor="bg-[#78B96A]" barWidth={stats.tepatPct} />
-        <StatCard icon={CalendarDays} value={`${stats.dhuhaPct}%`} label="Dhuha" barColor="bg-[#C8A95B]" barWidth={stats.dhuhaPct} />
-        <StatCard icon={FireExtinguisher} value={`${stats.istighosahPct}%`} label="Istighosah" barColor="bg-[#F7E7B5]" barWidth={stats.istighosahPct} />
+        <StatCard icon={Target} value={`${stats.tepatPct}%`} label="Sholat Tepat Waktu" barColor="bg-success" barWidth={stats.tepatPct} />
+        <StatCard icon={CalendarDays} value={`${stats.dhuhaPct}%`} label="Dhuha" barColor="bg-gold" barWidth={stats.dhuhaPct} />
+        <StatCard icon={FireExtinguisher} value={`${stats.istighosahPct}%`} label="Istighosah" barColor="bg-gold-bright" barWidth={stats.istighosahPct} />
       </div>
 
-      <div className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-5">
+      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
         <h3 className="mb-4 text-lg font-bold">
           {now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
         </h3>
@@ -306,18 +356,18 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
           ))}
           {calendarDays.map((d, i) => (
             <div key={i} className={`rounded-lg py-1.5 text-xs font-bold ${
-              d.status === 'kosong' ? 'text-primary/20' : d.status === 'tepat' ? 'bg-[#78B96A]/30 text-[#78B96A]' : d.status === 'qadha' ? 'bg-[#C8A95B]/30 text-[#C8A95B]' : d.status === 'campur' ? 'bg-[#C8A95B]/20 text-[#C8A95B]' : 'bg-red-500/20 text-red-400'
+              d.status === 'kosong' ? 'text-primary/20' : d.status === 'tepat' ? 'bg-success/30 text-success' : d.status === 'qadha' ? 'bg-gold/30 text-gold' : d.status === 'campur' ? 'bg-gold/20 text-gold' : 'bg-red-500/20 text-red-400'
             }`}>{d.date || ''}</div>
           ))}
         </div>
         <div className="mt-3 flex flex-wrap gap-4 text-xs text-primary/60">
-          <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-[#78B96A]/30" /> Tepat</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-[#C8A95B]/30" /> Campur/Qadha</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-success/30" /> Tepat</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-gold/30" /> Campur/Qadha</span>
           <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-red-500/20" /> Tidak</span>
         </div>
       </div>
 
-      <div className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-5">
+      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
         <h3 className="mb-4 text-lg font-bold">7 Hari Terakhir</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-center text-sm">
@@ -334,7 +384,7 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
             </thead>
             <tbody>
               {weekData.map((hari) => (
-                <tr key={hari.tanggal} className="border-t border-[#C8A95B]/10">
+                <tr key={hari.tanggal} className="border-t border-gold/10">
                   <td className="p-2 text-left text-xs text-primary/60">
                     {new Date(hari.tanggal).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' })}
                   </td>
@@ -343,7 +393,7 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
                   <td className="p-2">{badgeSholat(hari.ashar_locked ? (hari.ashar_guru || hari.ashar) : hari.ashar)}</td>
                   <td className="p-2">{badgeSholat(hari.maghrib)}</td>
                   <td className="p-2">{badgeSholat(hari.isya)}</td>
-                  <td className="p-2">{hari.dhuha ? <span className="text-[#78B96A]">✓</span> : <span className="text-red-400">✗</span>}</td>
+                  <td className="p-2">{hari.dhuha ? <span className="text-success">✓</span> : <span className="text-red-400">✗</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -355,18 +405,18 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
 }
 
 function badgeSholat(s: string) {
-  if (s === 'tepat') return <span className="text-[#78B96A]">✓</span>;
-  if (s === 'qadha') return <span className="text-[#C8A95B]">↻</span>;
+  if (s === 'tepat') return <span className="text-success">✓</span>;
+  if (s === 'qadha') return <span className="text-gold">↻</span>;
   return <span className="text-red-400">✗</span>;
 }
 
 function StatCard({ icon: Icon, value, label, barColor, barWidth }: { icon: typeof Flame; value: string; label: string; barColor: string; barWidth: number }) {
   return (
-    <div className="rounded-3xl border border-[#C8A95B]/25 bg-[#003326] p-5 text-center">
-      <Icon aria-hidden="true" className="mx-auto h-8 w-8 text-[#C8A95B]" />
+    <div className="rounded-3xl border border-gold/25 bg-surface p-5 text-center">
+      <Icon aria-hidden="true" className="mx-auto h-8 w-8 text-gold" />
       <p className="mt-3 text-3xl font-extrabold text-primary">{value}</p>
       <p className="mt-1 text-sm text-primary/60">{label}</p>
-      <div className="mt-3 h-2 rounded-full bg-[#001a14]">
+      <div className="mt-3 h-2 rounded-full bg-surface-dark">
         <div className={`h-2 rounded-full ${barColor} transition-all`} style={{ width: `${barWidth}%` }} />
       </div>
     </div>
@@ -397,14 +447,45 @@ function ParentPortal({ profile }: { profile: UserProfile | null }) {
   const prayerRowsLocal = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya', 'Dhuha'];
 
   if (loading) {
-    return <div className="flex items-center justify-center py-20 text-primary/60">Memuat data...</div>;
+    return (
+      <div className="animate-pulse" aria-label="Memuat data portal orang tua">
+        <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="rounded-3xl border border-gold/35 bg-surface/50 p-5">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="h-6 w-6 rounded-full bg-surface-dark" />
+              <div className="h-6 w-48 rounded bg-surface-dark" />
+            </div>
+            <div className="grid gap-3 text-sm">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="rounded-2xl border border-primary/10 bg-black/15 p-4">
+                  <div className="h-3 w-20 rounded bg-surface-dark" />
+                  <div className="mt-1 h-5 w-32 rounded bg-surface-dark" />
+                </div>
+              ))}
+            </div>
+            <div className="mt-5 h-12 w-full rounded-xl bg-surface-dark" />
+          </div>
+          <div className="rounded-3xl border border-gold/35 bg-surface/50 p-5">
+            <div className="mb-4 h-6 w-36 rounded bg-surface-dark" />
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="rounded-2xl border border-primary/10 bg-black/15 p-3">
+                  <div className="h-4 w-16 rounded bg-surface-dark" />
+                  <div className="mt-1 h-4 w-24 rounded bg-surface-dark" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-      <section className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-4 sm:p-5">
+      <section className="rounded-3xl border border-gold/35 bg-surface p-4 sm:p-5">
         <div className="mb-4 flex items-center gap-3">
-          <UserCheck aria-hidden="true" className="h-6 w-6 text-[#C8A95B]" />
+          <UserCheck aria-hidden="true" className="h-6 w-6 text-gold" />
           <h3 className="text-xl font-bold">Ringkasan Anak</h3>
         </div>
         <div className="grid gap-3 text-sm">
@@ -415,14 +496,14 @@ function ParentPortal({ profile }: { profile: UserProfile | null }) {
         </div>
         <button
           type="button"
-          className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#C8A95B] px-5 font-extrabold text-[#062017]"
+          className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold px-5 font-extrabold text-on-gold"
         >
           <CheckCircle2 aria-hidden="true" className="h-5 w-5" />
           Setujui Jurnal Hari Ini
         </button>
       </section>
 
-      <section className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-4 sm:p-5">
+      <section className="rounded-3xl border border-gold/35 bg-surface p-4 sm:p-5">
         <h3 className="text-xl font-bold">Jurnal Terbaru</h3>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {prayerRowsLocal.map((name, i) => {
@@ -516,7 +597,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
     try {
       const { saveTeacherJournal } = await import('../utils/firestore');
       const data = inputs[nis];
-      await saveTeacherJournal(nis, todayStr, data as any);
+      await saveTeacherJournal(nis, null, todayStr, data as any);
       const { getTodayJournals } = await import('../utils/firestore');
       const journals = await getTodayJournals();
       const journalMap: Record<string, any> = {};
@@ -557,7 +638,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-5">
+      <div className="flex items-center justify-between rounded-3xl border border-gold/35 bg-surface p-5">
         <div>
           <h2 className="text-xl font-extrabold">Selamat datang, {teacherName}</h2>
           <p className="mt-1 text-sm text-primary/70">Portal Guru/Admin</p>
@@ -572,10 +653,10 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
         </button>
       </div>
       <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-        <section className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-4 sm:p-5">
+        <section className="rounded-3xl border border-gold/35 bg-surface p-4 sm:p-5">
           <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <ClipboardCheck aria-hidden="true" className="h-6 w-6 text-[#C8A95B]" />
+              <ClipboardCheck aria-hidden="true" className="h-6 w-6 text-gold" />
               <h3 className="text-xl font-bold">Input Sholat Sekolah</h3>
             </div>
             <label className="text-sm font-bold text-primary/75">
@@ -583,7 +664,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
               <select
                 value={className}
                 onChange={(event) => setClassName(event.target.value)}
-                className="mt-2 min-h-11 w-full rounded-xl border border-[#C8A95B]/25 bg-[#001a14] px-3 text-primary sm:w-48"
+                className="mt-2 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary sm:w-48"
               >
                 {classRosters.map((classRoster) => (
                   <option key={classRoster.className} value={classRoster.className}>
@@ -595,13 +676,13 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
           </div>
           {loading ? (
             <div className="flex items-center justify-center py-12 text-primary/60">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#C8A95B] border-t-transparent" />
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-gold border-t-transparent" />
               <span className="ml-3">Memuat data...</span>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[48rem] text-left text-sm">
-                <thead className="text-[#C8A95B]">
+                <thead className="text-gold">
                   <tr>
                     <th className="py-3">Siswa</th>
                     <th>Dzuhur</th>
@@ -629,7 +710,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
                           <select
                             value={inp.dzuhur_guru}
                             onChange={(e) => updateStudent(s.nis, 'dzuhur_guru', e.target.value)}
-                            className="min-h-10 w-28 rounded-xl border border-[#C8A95B]/25 bg-[#001a14] px-2 text-primary"
+                            className="min-h-10 w-28 rounded-xl border border-gold/25 bg-surface-dark px-2 text-primary"
                           >
                             <option value="">--</option>
                             <option value="tepat">Tepat</option>
@@ -645,7 +726,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
                             type="button"
                             onClick={() => updateStudent(s.nis, 'dzuhur_locked', !inp.dzuhur_locked)}
                             className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${
-                              inp.dzuhur_locked ? 'bg-[#C8A95B]/20 text-[#C8A95B]' : 'bg-black/20 text-primary/40 hover:text-primary/70'
+                              inp.dzuhur_locked ? 'bg-gold/20 text-gold' : 'bg-black/20 text-primary/40 hover:text-primary/70'
                             }`}
                           >
                             {inp.dzuhur_locked ? <Lock aria-hidden="true" className="h-4 w-4" /> : <Unlock aria-hidden="true" className="h-4 w-4" />}
@@ -655,7 +736,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
                           <select
                             value={inp.ashar_guru}
                             onChange={(e) => updateStudent(s.nis, 'ashar_guru', e.target.value)}
-                            className="min-h-10 w-28 rounded-xl border border-[#C8A95B]/25 bg-[#001a14] px-2 text-primary"
+                            className="min-h-10 w-28 rounded-xl border border-gold/25 bg-surface-dark px-2 text-primary"
                           >
                             <option value="">--</option>
                             <option value="tepat">Tepat</option>
@@ -671,7 +752,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
                             type="button"
                             onClick={() => updateStudent(s.nis, 'ashar_locked', !inp.ashar_locked)}
                             className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${
-                              inp.ashar_locked ? 'bg-[#C8A95B]/20 text-[#C8A95B]' : 'bg-black/20 text-primary/40 hover:text-primary/70'
+                              inp.ashar_locked ? 'bg-gold/20 text-gold' : 'bg-black/20 text-primary/40 hover:text-primary/70'
                             }`}
                           >
                             {inp.ashar_locked ? <Lock aria-hidden="true" className="h-4 w-4" /> : <Unlock aria-hidden="true" className="h-4 w-4" />}
@@ -681,7 +762,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
                           <select
                             value={inp.ngaji}
                             onChange={(e) => updateStudent(s.nis, 'ngaji', e.target.value)}
-                            className="min-h-10 w-20 rounded-xl border border-[#C8A95B]/25 bg-[#001a14] px-2 text-primary"
+                            className="min-h-10 w-20 rounded-xl border border-gold/25 bg-surface-dark px-2 text-primary"
                           >
                             <option value="">-</option>
                             <option value="A">A</option>
@@ -696,7 +777,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
                             value={inp.catatan_guru}
                             onChange={(e) => updateStudent(s.nis, 'catatan_guru', e.target.value)}
                             placeholder="Catatan"
-                            className="min-h-10 w-28 rounded-xl border border-[#C8A95B]/25 bg-[#001a14] px-2 text-sm text-primary placeholder:text-primary/30"
+                            className="min-h-10 w-28 rounded-xl border border-gold/25 bg-surface-dark px-2 text-sm text-primary placeholder:text-primary/30"
                           />
                         </td>
                         <td>
@@ -704,10 +785,10 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
                             type="button"
                             onClick={() => saveStudent(s.nis)}
                             disabled={isSaving}
-                            className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#C8A95B]/15 text-[#C8A95B] transition hover:bg-[#C8A95B]/25 disabled:opacity-40"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold/15 text-gold transition hover:bg-gold/25 disabled:opacity-40"
                           >
                             {isSaving ? (
-                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#C8A95B] border-t-transparent" />
+                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-gold border-t-transparent" />
                             ) : (
                               <Save aria-hidden="true" className="h-4 w-4" />
                             )}
@@ -726,7 +807,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
         </section>
 
         <section className="grid gap-4">
-          <div className="rounded-3xl border border-[#C8A95B]/35 bg-[#003326] p-4 sm:p-5">
+          <div className="rounded-3xl border border-gold/35 bg-surface p-4 sm:p-5">
             <h3 className="text-xl font-bold">Dashboard KPI</h3>
             <div className="mt-4 grid gap-3 text-sm">
               <InfoRow label="Kelas aktif" value={className} />
@@ -742,7 +823,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
               const data = studentsByClass[className];
               if (data) exportCsv(data);
             }}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#C8A95B]/50 bg-[#C8A95B]/10 px-5 font-bold text-[#C8A95B]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/50 bg-gold/10 px-5 font-bold text-gold"
           >
             <Download aria-hidden="true" className="h-5 w-5" />
             Ekspor Laporan
@@ -750,7 +831,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
           <button
             type="button"
             onClick={() => setKartuKendaliOpen(true)}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#C8A95B]/50 bg-[#C8A95B]/10 px-5 font-bold text-[#C8A95B]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/50 bg-gold/10 px-5 font-bold text-gold"
           >
             <FileText aria-hidden="true" className="h-5 w-5" />
             Rekap Kartu Kendali
@@ -787,7 +868,7 @@ function RosterPicker({
         <select
           value={className}
           onChange={(event) => onClassChange(event.target.value)}
-          className="mt-2 min-h-11 w-full rounded-xl border border-[#C8A95B]/25 bg-[#001a14] px-3 text-primary"
+          className="mt-2 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
         >
           {classRosters.map((classRoster) => (
             <option key={classRoster.className} value={classRoster.className}>
@@ -801,7 +882,7 @@ function RosterPicker({
         <select
           value={studentName}
           onChange={(event) => onStudentChange(event.target.value)}
-          className="mt-2 min-h-11 w-full rounded-xl border border-[#C8A95B]/25 bg-[#001a14] px-3 text-primary"
+          className="mt-2 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
         >
           {selectedClass.students.map((student) => (
             <option key={student.nis} value={student.nama}>

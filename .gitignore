@@ -9,3 +9,7 @@ yarn-error.log*
 pnpm-debug.log*
 vite.config.js
 vite.config.d.ts
+
+# Seed credentials (berisi PIN — jangan commit)
+seed-credentials.csv
+seed-credentials-4digit.csv

@@ -1,4 +1,4 @@
-import { collection, getDocs, query, where, addDoc, updateDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where, addDoc, updateDoc, doc, setDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 
 export type SholatStatus = 'tepat' | 'qadha' | 'tidak';
@@ -58,18 +58,9 @@ export type JurnalInput = {
   istighosah: boolean;
 };
 
-export async function saveJournal(nis: string, entry: JurnalInput) {
-  const q = query(
-    collection(db, 'journals'),
-    where('nis', '==', nis),
-    where('tanggal', '==', entry.tanggal),
-  );
-  const snap = await getDocs(q);
-  if (snap.empty) {
-    await addDoc(collection(db, 'journals'), { nis, ...entry });
-  } else {
-    await updateDoc(snap.docs[0].ref, entry);
-  }
+export async function saveJournal(nis: string, uid: string, entry: JurnalInput) {
+  const ref = doc(db, 'journals', `${uid}_${entry.tanggal}`);
+  await setDoc(ref, { nis, uid, ...entry }, { merge: true });
 }
 
 export type TeacherJournalInput = {
@@ -81,13 +72,7 @@ export type TeacherJournalInput = {
   catatan_guru: string;
 };
 
-export async function saveTeacherJournal(nis: string, tanggal: string, data: TeacherJournalInput) {
-  const q = query(
-    collection(db, 'journals'),
-    where('nis', '==', nis),
-    where('tanggal', '==', tanggal),
-  );
-  const snap = await getDocs(q);
+export async function saveTeacherJournal(nis: string, uid: string | null, tanggal: string, data: TeacherJournalInput) {
   const payload: Record<string, unknown> = {};
   if (data.dzuhur_guru) payload.dzuhur_guru = data.dzuhur_guru;
   if (data.ashar_guru) payload.ashar_guru = data.ashar_guru;
@@ -96,10 +81,17 @@ export async function saveTeacherJournal(nis: string, tanggal: string, data: Tea
   if (data.ngaji) payload.ngaji = data.ngaji;
   if (data.catatan_guru) payload.catatan_guru = data.catatan_guru;
 
-  if (snap.empty) {
-    await addDoc(collection(db, 'journals'), { nis, tanggal, ...payload });
+  if (uid) {
+    const ref = doc(db, 'journals', `${uid}_${tanggal}`);
+    await setDoc(ref, { nis, uid, tanggal, ...payload }, { merge: true });
   } else {
-    await updateDoc(snap.docs[0].ref, payload);
+    const q = query(collection(db, 'journals'), where('nis', '==', nis), where('tanggal', '==', tanggal));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      await addDoc(collection(db, 'journals'), { nis, tanggal, ...payload });
+    } else {
+      await updateDoc(snap.docs[0].ref, payload);
+    }
   }
 }
 

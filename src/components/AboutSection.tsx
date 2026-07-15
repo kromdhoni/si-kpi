@@ -14,13 +14,13 @@ export function AboutSection() {
   const characters = Array.from(paragraph);
 
   return (
-    <section id="tentang" className="bg-[#020806] px-4 py-16 sm:px-6 md:py-24">
-      <div className="mx-auto max-w-6xl rounded-[2rem] border border-primary/10 bg-[#0B1712] px-5 py-14 text-center shadow-glow sm:px-8 md:px-12 md:py-20">
+    <section id="tentang" className="bg-ink px-4 py-16 sm:px-6 md:py-24">
+      <div className="mx-auto max-w-6xl rounded-[2rem] border border-primary/10 bg-surface-card-light px-5 py-14 text-center shadow-glow sm:px-8 md:px-12 md:py-20">
         <p className="mb-6 text-[10px] font-bold uppercase tracking-[0.24em] text-primary sm:text-xs">
           Tentang SI-KPI
         </p>
 
-        <h2 className="mx-auto max-w-4xl text-balance text-3xl font-normal leading-[1.08] text-[#E1E0CC] sm:text-4xl md:text-5xl lg:text-6xl">
+        <h2 className="mx-auto max-w-4xl text-balance text-3xl font-normal leading-[1.08] text-primary sm:text-4xl md:text-5xl lg:text-6xl">
           <span className="block">Kartu kendali ibadah,</span>
           <span className="block font-serif italic">dihadirkan ulang secara digital.</span>
           <span className="block">Real-time untuk sekolah, siswa, dan orang tua.</span>
@@ -28,7 +28,7 @@ export function AboutSection() {
 
         <p
           ref={paragraphRef}
-          className="mx-auto mt-9 max-w-3xl text-sm leading-relaxed text-[#DEDBC8] sm:text-base md:text-lg"
+          className="mx-auto mt-9 max-w-3xl text-sm leading-relaxed text-primary sm:text-base md:text-lg"
         >
           <span className="sr-only">{paragraph}</span>
           {characters.map((character, index) => (
@@ -50,9 +50,9 @@ export function AboutSection() {
               className="h-full w-full object-cover opacity-70 mix-blend-luminosity saturate-75"
               loading="lazy"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#020806] via-[#061A13]/35 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink via-surface-hero/35 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-7">
-              <p className="max-w-2xl text-sm font-bold leading-tight text-[#E1E0CC] sm:text-base md:text-lg">
+              <p className="max-w-2xl text-sm font-bold leading-tight text-primary sm:text-base md:text-lg">
                 Dokumentasi pembiasaan ibadah siswa menjadi konteks utama desain SI-KPI:
                 sederhana diisi, mudah diverifikasi, dan transparan untuk sekolah.
               </p>

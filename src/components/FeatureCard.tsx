@@ -24,7 +24,7 @@ export function FeatureCard({ index, title, description, items, icon: Icon }: Fe
       initial={shouldReduceMotion ? false : { scale: 0.98, y: 14 }}
       animate={shouldReduceMotion || isInView ? { scale: 1, y: 0 } : undefined}
       transition={{ duration: 0.7, delay: index * 0.15, ease }}
-      className="flex min-h-[24rem] flex-col justify-between rounded-[1.75rem] border border-primary/10 bg-[#102018] p-5 shadow-2xl shadow-black/20 transition hover:border-primary/25 sm:p-6 lg:min-h-[30rem]"
+      className="flex min-h-[24rem] flex-col justify-between rounded-[1.75rem] border border-primary/10 bg-surface-card p-5 shadow-2xl shadow-black/20 transition hover:border-primary/25 sm:p-6 lg:min-h-[30rem]"
     >
       <div>
         <div className="mb-8 flex items-start justify-between">
@@ -34,7 +34,7 @@ export function FeatureCard({ index, title, description, items, icon: Icon }: Fe
           <span className="font-serif text-3xl italic text-primary/40">{number}</span>
         </div>
 
-        <h3 className="text-2xl font-bold leading-none text-[#E1E0CC]">{title}</h3>
+        <h3 className="text-2xl font-bold leading-none text-primary">{title}</h3>
         <p className="mt-4 text-sm leading-relaxed text-gray-400">{description}</p>
 
         <ul className="mt-7 space-y-3">
@@ -49,7 +49,7 @@ export function FeatureCard({ index, title, description, items, icon: Icon }: Fe
 
       <a
         href="#kontak"
-        className="group mt-8 inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold text-primary transition hover:text-[#F0EEDB]"
+        className="group mt-8 inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold text-primary transition hover:text-primary"
       >
         Pelajari
         <ArrowRight

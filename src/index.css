@@ -26,7 +26,7 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   background:
-    radial-gradient(circle at 78% 8%, rgba(222, 219, 200, 0.08), transparent 26rem),
+    radial-gradient(circle at 78% 8%, rgba(225, 224, 204, 0.08), transparent 26rem),
     linear-gradient(180deg, #030f0b 0%, #020806 42%, #010403 100%);
 }
 
@@ -37,7 +37,7 @@ a {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #dedbc8;
+  outline: 2px solid theme('colors.primary');
   outline-offset: 4px;
 }
 

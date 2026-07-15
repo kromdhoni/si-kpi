@@ -7,8 +7,8 @@ const ease = [0.16, 1, 0.3, 1] as const;
 
 export function HeroSection() {
   return (
-    <section id="beranda" className="min-h-dvh bg-[#020806] p-4 md:p-6">
-      <div className="relative min-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl border border-primary/10 bg-[#061A13] shadow-glow md:min-h-[calc(100dvh-3rem)] md:rounded-[2rem]">
+    <section id="beranda" className="min-h-dvh bg-ink p-4 md:p-6">
+      <div className="relative min-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl border border-primary/10 bg-surface-hero shadow-glow md:min-h-[calc(100dvh-3rem)] md:rounded-[2rem]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_18%,rgba(222,219,200,0.22),transparent_16rem),radial-gradient(circle_at_22%_78%,rgba(40,91,67,0.5),transparent_18rem),linear-gradient(135deg,#10291E_0%,#061A13_42%,#010403_100%)]" />
         <img
           src="/school-front.jpeg"
@@ -16,7 +16,7 @@ export function HeroSection() {
           className="absolute inset-0 h-full w-full object-cover opacity-60 mix-blend-luminosity saturate-50"
           loading="eager"
         />
-        <div className="pointer-events-none absolute inset-0 bg-[#061A13]/62" />
+        <div className="pointer-events-none absolute inset-0 bg-surface-hero/62" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_35%,rgba(222,219,200,0.12),transparent_18rem),linear-gradient(90deg,rgba(2,8,6,0.25),rgba(2,8,6,0.72))]" />
         <div className="noise-overlay pointer-events-none absolute inset-0 opacity-[0.5] mix-blend-overlay" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/70" />
@@ -47,7 +47,7 @@ export function HeroSection() {
         <div className="absolute bottom-0 left-0 right-0 z-10 px-5 pb-7 sm:px-8 md:px-10 md:pb-10 lg:px-12">
           <div className="grid items-end gap-6 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              <h1 className="text-[25vw] font-medium leading-[0.85] tracking-[-0.07em] text-[#E1E0CC] sm:text-[22vw] md:text-[18vw] lg:text-[16vw] xl:text-[15vw] 2xl:text-[14vw]">
+              <h1 className="text-[25vw] font-medium leading-[0.85] tracking-[-0.07em] text-primary sm:text-[22vw] md:text-[18vw] lg:text-[16vw] xl:text-[15vw] 2xl:text-[14vw]">
                 <WordsPullUp text="SI-KPI" showAsterisk />
               </h1>
               <p className="mt-3 max-w-xl text-xs font-bold uppercase tracking-[0.2em] text-primary/75 sm:text-sm">

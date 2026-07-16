@@ -62,13 +62,12 @@ export function LoginDialog({ role, onClose, onSuccess }: LoginDialogProps) {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-2 block text-sm font-bold text-primary/75">NIS (4 angka)</label>
+              <label className="mb-2 block text-sm font-bold text-primary/75">NIS (8 angka)</label>
               <input
                 type="text"
                 value={nis}
-                onChange={(e) => setNis(e.target.value)}
-                placeholder="Contoh: 0001"
-                maxLength={4}
+                onChange={(e) => setNis(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                placeholder="Contoh: 20240001"
                 inputMode="numeric"
                 className="min-h-12 w-full rounded-xl border border-gold/25 bg-surface-dark px-4 text-primary placeholder-primary/30 outline-none focus:border-gold"
                 required

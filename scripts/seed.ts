@@ -1,7 +1,7 @@
 /**
  * SEED FINAL SI-KPI — konsisten dengan AuthContext.login(nis, pin)
- *   NIS          = 4 digit (0001, 0002, ...) — lihat src/data/students.ts (classRosters)
- *   email Auth  = `${nis}@sikpi.ypm14`   (tanpa .com, sesuai usul & Firebase valid)
+ *   NIS          = 8 digit (20240001, ...) — lihat src/data/students.ts (classRosters)
+ *   email Auth  = `${nis}@sikpi.ypm14.com`   (Firebase valid, tanpa .com ditolak)
  *   password    = PIN (default 123456)
  *   doc users   = users/{nis}  { role, nama, nis, kelas }
  *   journals    = journals/{nis}_{tanggal}
@@ -26,7 +26,7 @@ const auth = getAuth();
 const db = getFirestore();
 
 const PIN = process.env.SEED_PIN || '123456';
-const EMAIL_DOMAIN = 'sikpi.ypm14';
+const EMAIL_DOMAIN = 'sikpi.ypm14.com';
 
 // ---- Parse classRosters dari students.ts secara andal ----
 const src = readFileSync(resolve(process.cwd(), 'src/data/students.ts'), 'utf8');

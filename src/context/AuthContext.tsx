@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function login(nis: string, pin: string) {
-    const email = `${nis}@sikpi.ypm14`;
+    const email = `${nis}@sikpi.ypm14.com`;
     await signInWithEmailAndPassword(auth, email, pin);
   }
 

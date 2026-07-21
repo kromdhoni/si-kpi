@@ -22,6 +22,7 @@ import { classRosters, totalStudents } from '../data/students';
 import type { PortalKey } from './LoginPortalButton';
 import { useAuth } from '../context/AuthContext';
 import type { UserProfile } from '../context/AuthContext';
+import type { Material } from '../utils/firestore';
 import { MuslimUtilitiesDialog } from './MuslimUtilitiesDialog';
 import { studentsByClass } from '../data/demo';
 import { exportCsv } from '../utils/export';
@@ -105,6 +106,7 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [fetchError, setFetchError] = useState('');
   const [isUtilitiesOpen, setIsUtilitiesOpen] = useState(false);
   const [todayForm, setTodayForm] = useState({
     subuh: 'tidak', dzuhur: 'tidak', ashar: 'tidak', maghrib: 'tidak', isya: 'tidak', dhuha: false, istighosah: false,
@@ -130,7 +132,15 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
           });
         }
         setLoading(false);
+      }).catch((err) => {
+        console.error('Gagal memuat jurnal:', err);
+        setFetchError('Gagal memuat data jurnal. Periksa koneksi atau hubungi admin.');
+        setLoading(false);
       });
+    }).catch((err) => {
+      console.error('Gagal import firestore:', err);
+      setFetchError('Gagal memuat modul database.');
+      setLoading(false);
     });
   }, [studentNis, todayStr]);
 
@@ -252,6 +262,21 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
             </div>
           ))}
         </div>
+      </div>
+    );
+  }
+  
+  if (fetchError) {
+    return (
+      <div className="rounded-3xl border border-red-500/40 bg-red-500/10 p-5 text-center">
+        <p className="font-bold text-red-400">{fetchError}</p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-red-500/20 px-4 text-sm font-bold text-red-400 hover:bg-red-500/30"
+        >
+          Muat Ulang
+        </button>
       </div>
     );
   }
@@ -541,6 +566,8 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
   const [savingNis, setSavingNis] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [kartuKendaliOpen, setKartuKendaliOpen] = useState(false);
+  const [isMateriKelolaOpen, setIsMateriKelolaOpen] = useState(false);
+  const [editMaterial, setEditMaterial] = useState<any>(null);
 
   const todayStr = new Date().toISOString().slice(0, 10);
 
@@ -836,12 +863,35 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
             <FileText aria-hidden="true" className="h-5 w-5" />
             Rekap Kartu Kendali
           </button>
+          <button
+            type="button"
+            onClick={() => setIsMateriKelolaOpen(true)}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/50 bg-gold/10 px-5 font-bold text-gold"
+          >
+            <BookOpen aria-hidden="true" className="h-5 w-5" />
+            Kelola Materi
+          </button>
         </section>
         <KartuKendaliDialog
           isOpen={kartuKendaliOpen}
           selectedClass={className}
           onClose={() => setKartuKendaliOpen(false)}
         />
+        {isMateriKelolaOpen && !editMaterial && (
+          <MateriKelolaList
+            onClose={() => setIsMateriKelolaOpen(false)}
+            onAdd={() => setEditMaterial({} as any)}
+            onEdit={(m) => setEditMaterial(m)}
+            createdBy={profile?.uid ?? ''}
+          />
+        )}
+        {isMateriKelolaOpen && editMaterial && (
+          <KelolaMateriDialog
+            onClose={() => { setIsMateriKelolaOpen(false); setEditMaterial(null); }}
+            createdBy={profile?.uid ?? ''}
+            editMaterial={editMaterial?.id ? editMaterial : undefined}
+          />
+        )}
       </div>
     </div>
   );
@@ -901,5 +951,287 @@ function InfoRow({ label, value }: { label: string; value: string }) {
       <span className="text-primary/65">{label}</span>
       <span className="max-w-[60%] text-right font-bold text-primary">{value}</span>
     </div>
+  );
+}
+
+function MateriKelolaList({ onClose, onAdd, onEdit, createdBy }: {
+  onClose: () => void; onAdd: () => void; onEdit: (m: Material) => void; createdBy: string
+}) {
+  const [materials, setMaterials] = useState<Material[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    import('../utils/firestore').then(({ getMaterials }) => {
+      getMaterials().then((data) => setMaterials(data)).finally(() => setLoading(false));
+    });
+  }, []);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[150] flex items-end bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="mx-auto w-full max-w-3xl overflow-y-auto rounded-[2rem] border border-gold/55 bg-surface-elevated p-5 text-primary shadow-[0_30px_120px_rgba(0,0,0,0.7)] max-h-[92dvh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-gold/25 pb-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.28em] text-gold">SI-KPI</p>
+            <h2 className="mt-1 text-xl font-extrabold sm:text-2xl">Kelola Materi</h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={onAdd}
+              className="flex items-center gap-1.5 rounded-xl bg-gold px-4 py-2 text-xs font-extrabold text-on-gold transition hover:bg-gold-light">
+              + Tambah Baru
+            </button>
+            <button type="button" onClick={onClose} aria-label="Tutup"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-black/20 text-primary transition hover:bg-gold/10">
+              <X aria-hidden="true" className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 space-y-2">
+          {loading && (
+            <div className="space-y-3">
+              {[1,2,3].map((i) => (
+                <div key={i} className="h-16 animate-pulse rounded-2xl bg-surface-dark" />
+              ))}
+            </div>
+          )}
+          {!loading && materials.length === 0 && (
+            <p className="py-8 text-center text-sm text-primary/50">
+              Belum ada materi. Klik "Tambah Baru" untuk membuat materi pertama.
+            </p>
+          )}
+          {!loading && materials.map((m) => (
+            <div key={m.id}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-gold/15 bg-surface p-4 transition hover:border-gold/30"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    m.kategori === 'pembelajaran' ? 'bg-blue-500/20 text-blue-400' : 'bg-emerald-500/20 text-emerald-400'
+                  }`}>
+                    {m.kategori === 'pembelajaran' ? 'Pembelajaran' : 'Amaliyah'}
+                  </span>
+                  {m.featured && (
+                    <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-bold text-gold">★ Unggulan</span>
+                  )}
+                </div>
+                <p className="mt-1 truncate font-bold">{m.judul}</p>
+                <p className="text-xs text-primary/50">{m.subKategori}</p>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <button type="button" onClick={() => onEdit(m)}
+                  className="flex min-h-10 items-center gap-1 rounded-xl border border-gold/30 px-3 text-xs font-bold text-gold transition hover:bg-gold/10">
+                  Edit
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+const SUB_KATEGORI_LIST = ['Al-Quran', 'Hadits', 'Fiqih', 'Akidah', 'Tata Cara', 'Dzikir', 'Doa', 'Lainnya'];
+
+function KelolaMateriDialog({ onClose, createdBy, editMaterial: existing }: { onClose: () => void; createdBy: string; editMaterial?: Material }) {
+  const isEdit = !!existing;
+  const [judul, setJudul] = useState(existing?.judul ?? '');
+  const [kategori, setKategori] = useState<'pembelajaran' | 'amaliyah'>(existing?.kategori ?? 'pembelajaran');
+  const [subKategori, setSubKategori] = useState(existing?.subKategori ?? '');
+  const [konten, setKonten] = useState(existing?.konten ?? '');
+  const [fileURL, setFileURL] = useState(existing?.fileURL ?? '');
+  const [fileName, setFileName] = useState(existing?.fileName ?? '');
+  const [imageURL, setImageURL] = useState(existing?.imageURL ?? '');
+  const [featured, setFeatured] = useState(existing?.featured ?? false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!judul || !konten) return;
+    setSaving(true);
+    try {
+      const { addMaterial, updateMaterial } = await import('../utils/firestore');
+      const data = {
+        judul, kategori, subKategori, konten,
+        fileURL: fileURL || undefined,
+        fileName: fileName || undefined,
+        imageURL: imageURL || undefined,
+        featured,
+        createdBy: isEdit ? (existing?.createdBy ?? '') : createdBy,
+      };
+      if (isEdit && existing) {
+        await updateMaterial(existing.id, data);
+      } else {
+        await addMaterial(data);
+      }
+      setSaved(true);
+      setTimeout(() => { setSaved(false); onClose(); }, 1500);
+    } catch { /* silent */ }
+    setSaving(false);
+  }
+
+  async function handleDelete() {
+    if (!existing) return;
+    setSaving(true);
+    try {
+      const { deleteMaterial } = await import('../utils/firestore');
+      await deleteMaterial(existing.id);
+      onClose();
+    } catch { /* silent */ }
+    setSaving(false);
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[150] flex items-end bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="mx-auto w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-gold/55 bg-surface-elevated p-5 text-primary shadow-[0_30px_120px_rgba(0,0,0,0.7)] max-h-[92dvh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-gold/25 pb-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.28em] text-gold">SI-KPI</p>
+            <h2 className="mt-1 text-xl font-extrabold sm:text-2xl">{isEdit ? 'Edit Materi' : 'Tambah Materi Baru'}</h2>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Tutup" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-black/20 text-primary transition hover:bg-gold/10">
+            <X aria-hidden="true" className="h-5 w-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <div>
+            <label className="text-sm font-bold text-primary/75">Judul Materi *</label>
+            <input
+              type="text" value={judul} onChange={(e) => setJudul(e.target.value)}
+              required
+              className="mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
+              placeholder="Contoh: Fiqih Sholat Berjamaah"
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="text-sm font-bold text-primary/75">Kategori</label>
+              <select value={kategori} onChange={(e) => setKategori(e.target.value as any)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary">
+                <option value="pembelajaran">📖 Pembelajaran</option>
+                <option value="amaliyah">🕌 Amaliyah</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-sm font-bold text-primary/75">Sub Kategori</label>
+              <select value={subKategori} onChange={(e) => setSubKategori(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary">
+                <option value="">Pilih sub kategori...</option>
+                {SUB_KATEGORI_LIST.map((sk) => (
+                  <option key={sk} value={sk}>{sk}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="text-sm font-bold text-primary/75">Konten Materi *</label>
+            <textarea
+              value={konten} onChange={(e) => setKonten(e.target.value)}
+              required rows={6}
+              className="mt-1 min-h-[8rem] w-full rounded-xl border border-gold/25 bg-surface-dark px-3 py-2 text-primary"
+              placeholder="Tulis isi materi di sini..."
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="text-sm font-bold text-primary/75">URL Lampiran (PDF/Gambar)</label>
+              <input type="url" value={fileURL} onChange={(e) => setFileURL(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
+                placeholder="https://..." />
+            </div>
+            <div>
+              <label className="text-sm font-bold text-primary/75">Nama File</label>
+              <input type="text" value={fileName} onChange={(e) => setFileName(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
+                placeholder="Contoh: Modul Fiqih.pdf" />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="text-sm font-bold text-primary/75">URL Gambar Sampul</label>
+              <input type="url" value={imageURL} onChange={(e) => setImageURL(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
+                placeholder="https://..." />
+            </div>
+            <div className="flex items-end pb-2">
+              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-gold/25 bg-surface-dark p-3 transition hover:bg-gold/10">
+                <input
+                  type="checkbox" checked={featured}
+                  onChange={(e) => setFeatured(e.target.checked)}
+                  className="h-4 w-4 accent-gold"
+                />
+                <span className="text-sm font-bold text-primary/75">★ Jadikan Unggulan</span>
+              </label>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 pt-2">
+            <div className="flex items-center gap-3">
+              <button type="submit" disabled={saving || !judul || !konten}
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold px-6 font-extrabold text-on-gold transition hover:bg-gold-light disabled:opacity-50">
+                {saving ? 'Menyimpan...' : saved ? 'Tersimpan ✓' : isEdit ? 'Simpan Perubahan' : 'Simpan Materi'}
+              </button>
+              <button type="button" onClick={onClose}
+                className="min-h-12 rounded-xl border border-gold/40 px-6 font-bold text-gold transition hover:bg-gold/10">
+                Batal
+              </button>
+            </div>
+            {isEdit && (
+              <div>
+                {confirmDelete ? (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-red-400">Yakin hapus?</span>
+                    <button type="button" onClick={handleDelete} disabled={saving}
+                      className="min-h-10 rounded-xl bg-red-500/20 px-4 text-sm font-bold text-red-400 transition hover:bg-red-500/30">
+                      {saving ? '...' : 'Ya, Hapus'}
+                    </button>
+                    <button type="button" onClick={() => setConfirmDelete(false)}
+                      className="min-h-10 rounded-xl border border-gold/30 px-3 text-sm font-bold text-primary/70 transition hover:bg-gold/10">
+                      Batal
+                    </button>
+                  </div>
+                ) : (
+                  <button type="button" onClick={() => setConfirmDelete(true)}
+                    className="min-h-12 rounded-xl border border-red-500/30 px-4 text-sm font-bold text-red-400 transition hover:bg-red-500/10">
+                    Hapus Materi
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </form>
+      </motion.div>
+    </motion.div>
   );
 }

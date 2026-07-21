@@ -1,0 +1,29 @@
+{
+  "name": "SI-KPI — Mutaba'ah Digital SMK YPM 14 Sumobito",
+  "short_name": "SI-KPI",
+  "description": "Sistem Informasi Kecakapan Penetapan Ibadah untuk mendukung visi sekolah yang religius, terampil, dan berkarakter.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#003326",
+  "background_color": "#001a14",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/maskable-icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

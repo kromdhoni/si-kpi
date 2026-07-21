@@ -35,6 +35,7 @@ service cloud.firestore {
     // Apakah journal ini milik user yg login (siswa) atau anak dari ortu yg login?
     function ownsJournal(j) {
       return j.uid == request.auth.uid
+        || (isSiswa() && j.nis == userProfile().nis)
         || (isOrtu() && j.nis == userProfile().anakNis);
     }
 
@@ -67,6 +68,14 @@ service cloud.firestore {
       allow update: if isAuth() && (
         (ownsJournal(resource.data) && isSiswa()) || isGuruOrAdmin()
       );
+      allow delete: if isGuruOrAdmin();
+    }
+
+    // Materi Pembelajaran & Amaliyah — publik baca, guru/admin kelola
+    match /materials/{materialId} {
+      allow read: if true;
+      allow create: if isGuruOrAdmin();
+      allow update: if isGuruOrAdmin();
       allow delete: if isGuruOrAdmin();
     }
   }

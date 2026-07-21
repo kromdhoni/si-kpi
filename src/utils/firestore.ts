@@ -1,4 +1,4 @@
-import { collection, getDocs, query, where, addDoc, updateDoc, doc, setDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where, addDoc, updateDoc, doc, setDoc, orderBy, deleteDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 
 export type SholatStatus = 'tepat' | 'qadha' | 'tidak';
@@ -109,4 +109,51 @@ export async function getStudentsByClass(kelas: string): Promise<Array<{ nis: st
     const data = d.data();
     return { nis: data.nis, nama: data.nama, kelas: data.kelas };
   });
+}
+
+// ── Material (Pembelajaran & Amaliyah) ──
+
+export type MaterialKategori = 'pembelajaran' | 'amaliyah';
+
+export type Material = {
+  id: string;
+  judul: string;
+  kategori: MaterialKategori;
+  subKategori: string;
+  konten: string;
+  fileURL?: string;
+  fileName?: string;
+  imageURL?: string;
+  featured?: boolean;
+  createdBy: string;
+  createdAt: any;
+};
+
+export async function getMaterials(): Promise<Material[]> {
+  const q = query(collection(db, 'materials'), orderBy('createdAt', 'desc'));
+  const snap = await getDocs(q);
+  const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Material);
+  // Sort featured items to top (Firestore needs composite index for multi-field sort)
+  all.sort((a, b) => {
+    if (a.featured && !b.featured) return -1;
+    if (!a.featured && b.featured) return 1;
+    return 0;
+  });
+  return all;
+}
+
+export async function addMaterial(data: Omit<Material, 'id' | 'createdAt'>) {
+  const docRef = await addDoc(collection(db, 'materials'), {
+    ...data,
+    createdAt: new Date(),
+  });
+  return docRef.id;
+}
+
+export async function updateMaterial(id: string, data: Partial<Omit<Material, 'id' | 'createdAt'>>) {
+  await updateDoc(doc(db, 'materials', id), data);
+}
+
+export async function deleteMaterial(id: string) {
+  await deleteDoc(doc(db, 'materials', id));
 }

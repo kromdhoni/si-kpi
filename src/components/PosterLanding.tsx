@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Compass,
   Landmark,
+  Menu,
   Phone,
   ShieldCheck,
   UsersRound,
@@ -19,8 +20,9 @@ import { LoginPortalButton, type PortalKey } from './LoginPortalButton';
 import { MuslimUtilitiesDialog } from './MuslimUtilitiesDialog';
 import { PortalWorkspace } from './PortalWorkspace';
 import { DashboardDialog } from './DashboardDialog';
+import { MateriPage } from './MateriPage';
 
-const navItems = ['Beranda', 'Kontak'];
+const navItems = ['Beranda', 'Materi', 'Kontak'];
 
 const principles = [
   {
@@ -57,6 +59,8 @@ export function PosterLanding() {
   const [isUtilitiesOpen, setIsUtilitiesOpen] = useState(false);
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
+  const [isMateriOpen, setIsMateriOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <main className="min-h-screen overflow-hidden bg-surface-hero px-3 py-4 text-primary sm:px-5 md:px-8 md:py-8">
@@ -67,9 +71,9 @@ export function PosterLanding() {
         <div className="absolute inset-0 rounded-[inherit] bg-[linear-gradient(135deg,rgba(222,219,200,0.08),transparent_28%,rgba(0,0,0,0.28))]" />
 
         <div className="relative z-10">
-          <header className="flex flex-nowrap items-center justify-between gap-1 px-0 pb-4 sm:px-1 sm:pb-5">
+          <header className="flex flex-wrap items-center justify-between gap-1 px-0 pb-3 sm:flex-nowrap sm:px-1 sm:pb-5">
             <div className="flex shrink items-center gap-1 sm:gap-3 min-w-0">
-              <a href="#beranda" className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+              <a href="#beranda" className="flex shrink-0 items-center gap-1.5 sm:gap-2.5" onClick={() => setMobileMenuOpen(false)}>
                 <img
                   src="/school-logo.png"
                   alt="Logo SMK YPM 14 Sumobito"
@@ -77,7 +81,7 @@ export function PosterLanding() {
                   loading="eager"
                 />
                 <span className="leading-none">
-                  <span className="block text-[10px] font-extrabold uppercase tracking-[0.02em] text-primary sm:text-lg">
+                  <span className="hidden text-[10px] font-extrabold uppercase tracking-[0.02em] text-primary sm:block sm:text-lg">
                     SMK YPM 14
                   </span>
                   <span className="hidden text-[10px] font-extrabold uppercase tracking-[0.02em] text-primary sm:block sm:text-lg">
@@ -86,9 +90,10 @@ export function PosterLanding() {
                 </span>
               </a>
 
+              {/* Desktop nav */}
               <nav
                 aria-label="Navigasi utama"
-                className="flex gap-0 text-center text-[11px] font-bold text-primary/80 sm:gap-2 sm:text-xs"
+                className="hidden gap-0 text-center text-[11px] font-bold text-primary/80 sm:flex sm:gap-2 sm:text-xs"
               >
                 {navItems.map((item) =>
                   item === 'Kontak' ? (
@@ -99,6 +104,16 @@ export function PosterLanding() {
                       className="relative flex shrink-0 items-center justify-center whitespace-nowrap px-1 transition hover:text-primary sm:px-2"
                     >
                       {item}
+                    </button>
+                  ) : item === 'Materi' ? (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setIsMateriOpen(true)}
+                      className="relative flex shrink-0 items-center justify-center whitespace-nowrap px-1 text-gold transition hover:text-gold-light sm:px-2"
+                    >
+                      {item}
+                      <span className="absolute -bottom-0.5 left-1/2 h-px w-6 -translate-x-1/2 bg-gold" />
                     </button>
                   ) : (
                     <a
@@ -113,6 +128,20 @@ export function PosterLanding() {
                 )}
               </nav>
             </div>
+
+            {/* Mobile hamburger */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+              className="flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gold/30 bg-surface-dark sm:hidden"
+            >
+              {mobileMenuOpen ? (
+                <X aria-hidden="true" className="h-5 w-5 text-gold" />
+              ) : (
+                <Menu aria-hidden="true" className="h-5 w-5 text-gold" />
+              )}
+            </button>
 
             <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
               <button
@@ -134,6 +163,44 @@ export function PosterLanding() {
               <LoginPortalButton onPortalOpen={setActivePortal} />
             </div>
           </header>
+
+          {/* Mobile dropdown menu */}
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden sm:hidden"
+              >
+                <div className="mb-4 flex flex-col gap-1 rounded-2xl border border-gold/20 bg-surface-dark/80 p-2 backdrop-blur-sm">
+                  <a
+                    href="#beranda"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-xl px-4 py-3 text-sm font-bold text-primary transition hover:bg-gold/10"
+                  >
+                    Beranda
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => { setIsMateriOpen(true); setMobileMenuOpen(false); }}
+                    className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-gold transition hover:bg-gold/10"
+                  >
+                    <BookOpen aria-hidden="true" className="h-4 w-4" />
+                    Materi
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setIsContactOpen(true); setMobileMenuOpen(false); }}
+                    className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-primary transition hover:bg-gold/10"
+                  >
+                    <Phone aria-hidden="true" className="h-4 w-4" />
+                    Kontak
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <section
             id="beranda"
@@ -297,6 +364,27 @@ export function PosterLanding() {
       <PortalWorkspace activePortal={activePortal} profile={profile} onClose={() => setActivePortal(null)} />
       <MuslimUtilitiesDialog isOpen={isUtilitiesOpen} onClose={() => setIsUtilitiesOpen(false)} />
       <DashboardDialog isOpen={isDashboardOpen} onClose={() => setIsDashboardOpen(false)} />
+
+      <AnimatePresence>
+        {isMateriOpen && (
+          <motion.div
+            key="materi-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="materi-title"
+            className="fixed inset-0 z-[130] flex items-end bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6"
+            onClick={() => setIsMateriOpen(false)}
+          >
+            <div onClick={(e) => e.stopPropagation()}>
+              <MateriPage onClose={() => setIsMateriOpen(false)} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {isContactOpen && (

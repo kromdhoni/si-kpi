@@ -26,7 +26,10 @@ export function LoginDialog({ role, onClose, onSuccess }: LoginDialogProps) {
     }
   }
 
-  const roleLabel = role === 'siswa' ? 'Portal Siswa' : 'Portal Orang Tua';
+  const roleLabel =
+    role === 'siswa' ? 'Portal Siswa'
+    : role === 'guru-admin' ? 'Portal Guru/Admin'
+    : 'Portal Orang Tua';
 
   return (
     <AnimatePresence>

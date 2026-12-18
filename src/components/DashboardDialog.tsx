@@ -36,44 +36,48 @@ export function DashboardDialog({ isOpen, onClose }: DashboardProps) {
     if (!isOpen) return;
     let cancelled = false;
 
-    async function fetchData() {
-      setLoading(true);
-      setError('');
-      try {
-        const journals = await getAllJournals(30);
-        if (cancelled) return;
+    // 1. Load student names from local data immediately
+    const grouped: Record<string, DashboardStudent[]> = {};
+    for (const roster of classRosters) {
+      grouped[roster.className] = roster.students.map((s) => ({
+        nis: s.nis,
+        name: s.nama,
+        kelas: roster.className,
+        jurnal: [],
+      }));
+    }
+    if (!cancelled) {
+      setStudentsByClass(grouped);
+      const firstClass = grouped[classList[0]];
+      setSelectedStudent(firstClass?.[0] || null);
+      setLoading(false);
+    }
 
+    // 2. Fetch journals from Firestore in background
+    getAllJournals(30)
+      .then((journals) => {
+        if (cancelled) return;
         const byNis: Record<string, JurnalEntry[]> = {};
         for (const entry of journals) {
           if (!byNis[entry.nis]) byNis[entry.nis] = [];
           byNis[entry.nis].push(entry);
         }
-
-        const grouped: Record<string, DashboardStudent[]> = {};
+        const groupedWithJournals: Record<string, DashboardStudent[]> = {};
         for (const roster of classRosters) {
-          grouped[roster.className] = roster.students.map((s) => ({
+          groupedWithJournals[roster.className] = roster.students.map((s) => ({
             nis: s.nis,
             name: s.nama,
             kelas: roster.className,
             jurnal: (byNis[s.nis] || []).sort((a, b) => a.tanggal.localeCompare(b.tanggal)),
           }));
         }
+        setStudentsByClass(groupedWithJournals);
+        setError('');
+      })
+      .catch(() => {
+        // ponytail: journals gagal, siswa tetap tampil tanpa data jurnal
+      });
 
-        if (!cancelled) {
-          setStudentsByClass(grouped);
-          const firstClass = grouped[classList[0]];
-          setSelectedStudent(firstClass?.[0] || null);
-          setLoading(false);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError('Gagal memuat data dashboard. Coba lagi nanti.');
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchData();
     return () => { cancelled = true; };
   }, [isOpen]);
 

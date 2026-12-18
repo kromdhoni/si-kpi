@@ -26,7 +26,7 @@ const auth = getAuth();
 const db = getFirestore();
 
 const PIN = process.env.SEED_PIN || '123456';
-const EMAIL_DOMAIN = 'sikpi.ypm14.com';
+const EMAIL_DOMAIN = 'ypm14.id';
 
 // ---- Parse classRosters dari students.ts secara andal ----
 const src = readFileSync(resolve(process.cwd(), 'src/data/students.ts'), 'utf8');

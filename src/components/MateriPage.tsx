@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   BookOpen, Compass, FileText, Search, X, Download, ArrowLeft,
+  Book, Heart, Sun, Scale, Hand, MessageSquare, BookMarked,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Material, MaterialKategori } from '../utils/firestore';
@@ -25,6 +26,30 @@ const SUB_KATEGORI: Record<string, string> = {
   Doa: 'doa',
   Lainnya: 'lainnya',
 };
+
+function MateriImageFallback({ kategori, subKategori }: { kategori: MaterialKategori; subKategori: string }) {
+  const map: Record<string, { icon: typeof Book; gradient: string; label: string }> = {
+    quran:     { icon: Book, gradient: 'from-emerald-900/60 to-emerald-950/90', label: 'Al-Quran' },
+    hadits:    { icon: MessageSquare, gradient: 'from-blue-900/60 to-blue-950/90', label: 'Hadits' },
+    fiqih:     { icon: Scale, gradient: 'from-amber-900/60 to-amber-950/90', label: 'Fiqih' },
+    akidah:    { icon: Sun, gradient: 'from-orange-900/60 to-orange-950/90', label: 'Akidah' },
+    tatacara:  { icon: Hand, gradient: 'from-teal-900/60 to-teal-950/90', label: 'Tata Cara' },
+    dzikir:    { icon: Heart, gradient: 'from-rose-900/60 to-rose-950/90', label: 'Dzikir' },
+    doa:       { icon: BookMarked, gradient: 'from-violet-900/60 to-violet-950/90', label: 'Doa' },
+    lainnya:   { icon: BookOpen, gradient: 'from-slate-900/60 to-slate-950/90', label: 'Lainnya' },
+  };
+  const fallback = { icon: BookOpen, gradient: 'from-slate-900/60 to-slate-950/90', label: 'Materi' };
+  const { icon: Icon, gradient, label } = map[subKategori] ?? fallback;
+
+  return (
+    <div className={`relative flex h-32 w-full items-center justify-center sm:h-40 bg-gradient-to-br ${gradient}`}>
+      <Icon aria-hidden="true" className="h-14 w-14 text-white/20" />
+      <span className="absolute bottom-2 left-3 rounded-full bg-black/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/70">
+        {label}
+      </span>
+    </div>
+  );
+}
 
 function formatDate(ts: any): string {
   if (!ts?.toDate) return '';
@@ -157,17 +182,19 @@ export function MateriPage({ onClose }: Props) {
               onClick={() => setSelected(m)}
               className="group rounded-2xl border border-gold/20 bg-surface text-left transition hover:border-gold/50 hover:bg-surface/80 overflow-hidden"
             >
-              {m.imageURL && (
-                <div className="relative h-32 w-full overflow-hidden sm:h-40">
-                  <img
-                    src={m.imageURL}
-                    alt=""
-                    className="h-full w-full object-cover transition group-hover:scale-[1.03]"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-surface/80 to-transparent" />
-                </div>
-              )}
+              {m.imageURL ? (
+                  <div className="relative h-32 w-full overflow-hidden sm:h-40">
+                    <img
+                      src={m.imageURL}
+                      alt=""
+                      className="h-full w-full object-cover transition group-hover:scale-[1.03]"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-surface/80 to-transparent" />
+                  </div>
+                ) : (
+                  <MateriImageFallback kategori={m.kategori} subKategori={m.subKategori} />
+                )}
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">

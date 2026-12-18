@@ -14,6 +14,8 @@ export type Material = {
   konten: string;         // HTML / teks kaya
   fileURL: string;        // URL lampiran (PDF dll)
   fileName: string;       // Nama file asli
+  imageURL?: string;      // ponytail: opsional, dipakai di MateriPage card
+  featured?: boolean;     // ponytail: opsional, label ★ Unggulan
   createdBy: string;      // uid guru/admin
   createdAt: Timestamp;
   updatedAt: Timestamp;

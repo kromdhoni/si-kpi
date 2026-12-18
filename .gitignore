@@ -13,4 +13,15 @@ vite.config.d.ts
 # Seed credentials (berisi PIN — jangan commit)
 seed-credentials.csv
 seed-credentials-4digit.csv
+seed-credentials*.csv
 service-account.json
+
+# Data akun & kredensial (JANGAN commit — berisi PIN/PII)
+*.xlsx
+~$*
+username-*.md
+payload.json
+dist.zip
+scripts/gen-final.py
+.firebase/hosting*.cache
+.verify-test.json

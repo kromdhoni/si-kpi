@@ -1,7 +1,11 @@
 import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
+
 const url = 'https://si-kpi-ypm14.web.app';
-const NIS = process.env.TEST_NIS || '0001';
-const PIN = process.env.TEST_PIN || '123456';
+const cred = JSON.parse(readFileSync(new URL('./.verify-test.json', import.meta.url), 'utf8'));
+const NIS = cred.nis;
+const PIN = cred.pin;
+const NAMA = cred.nama;
 const browser = await chromium.launch();
 const page = await browser.newPage();
 const errors = [];
@@ -28,14 +32,14 @@ await page.waitForTimeout(4000);
 
 const body = await page.locator('body').innerText();
 const portalOk = /Selamat datang/i.test(body);
-const hasName = body.includes('ADINDA');
+const hasName = body.includes(NAMA);
 const hasStats = /Streak|Sholat Tepat|Mutaba|Kalender|Senin|Selasa|Rabu/i.test(body);
 const loginFailed = /NIS atau PIN salah/i.test(body);
 
 console.log('=== HASIL VERIFIKASI LOGIN SISWA ===');
 console.log('NIS diuji      :', NIS);
 console.log('Portal terbuka :', portalOk);
-console.log('Nama ADINDA    :', hasName);
+console.log('Nama siswa     :', hasName, '(' + NAMA + ')');
 console.log('Statistik/Jurnal:', hasStats);
 console.log('Login gagal?   :', loginFailed);
 console.log('Errors         :', errors.length ? errors.slice(0,6) : '(none)');

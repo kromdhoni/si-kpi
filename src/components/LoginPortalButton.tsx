@@ -12,6 +12,7 @@ type LoginPortalButtonProps = {
 export function LoginPortalButton({ onSelectPortal }: LoginPortalButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -38,6 +39,7 @@ export function LoginPortalButton({ onSelectPortal }: LoginPortalButtonProps) {
   return (
     <div ref={wrapperRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={isOpen}
         aria-haspopup="menu"
@@ -69,6 +71,10 @@ export function LoginPortalButton({ onSelectPortal }: LoginPortalButtonProps) {
                 type="button"
                 role="menuitem"
                 onClick={() => {
+                  // Kembalikan fokus ke tombol Login sebelum dropdown ditutup,
+                  // agar dialog yang baru terbuka mencatat tombol itu sebagai
+                  // pemicu untuk pemulihan fokus saat ditutup.
+                  triggerRef.current?.focus({ preventScroll: true });
                   setIsOpen(false);
                   onSelectPortal?.(key);
                 }}

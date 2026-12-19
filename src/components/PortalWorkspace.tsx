@@ -315,9 +315,9 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
   return (
     <div className="space-y-5">
       <div className="card p-5">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <div className="min-w-0">
-            <h2 className="text-2xl font-extrabold text-primary">Selamat datang, {studentName}</h2>
+            <h2 className="text-xl font-extrabold text-primary sm:text-2xl">Selamat datang, {studentName}</h2>
             <p className="mt-1 text-sm text-muted">{studentClass} • NIS: {studentNis}</p>
             {stats.streak >= 3 ? (
               <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-gold/15 px-4 py-1.5 text-sm font-bold text-gold">
@@ -329,7 +329,7 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
           <button
             type="button"
             onClick={async () => { await logout(); onClose(); }}
-            className="btn-danger shrink-0"
+            className="btn-danger shrink-0 self-start"
           >
             <LogOut aria-hidden="true" className="h-4 w-4" />
             Keluar
@@ -765,15 +765,15 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
 
   return (
     <div className="space-y-4">
-      <div className="card flex items-start justify-between gap-4 p-5">
+      <div className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0">
-          <h2 className="text-xl font-extrabold text-primary">Selamat datang, {teacherName}</h2>
+          <h2 className="text-xl font-extrabold text-primary sm:text-2xl">Selamat datang, {teacherName}</h2>
           <p className="mt-1 text-sm text-muted">Portal Guru/Admin</p>
         </div>
         <button
           type="button"
           onClick={async () => { await logout(); onClose(); }}
-          className="btn-danger shrink-0"
+          className="btn-danger shrink-0 self-start"
         >
           <LogOut aria-hidden="true" className="h-4 w-4" />
           Keluar

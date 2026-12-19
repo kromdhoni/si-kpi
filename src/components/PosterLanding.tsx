@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   UsersRound,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { features } from '../data/features';
 import { portals, type PortalKey } from '../data/portals';
 import { useAuth } from '../context/AuthContext';
@@ -60,12 +60,18 @@ export function PosterLanding() {
   const { profile } = useAuth();
   const [activePortal, setActivePortal] = useState<PortalKey | null>(null);
   const [loginRole, setLoginRole] = useState<PortalKey | null>(null);
+  const loginOriginRef = useRef<HTMLElement | null>(null);
   const [isUtilitiesOpen, setIsUtilitiesOpen] = useState(false);
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isMateriOpen, setIsMateriOpen] = useState(false);
 
   function handleSelectPortal(portal: PortalKey) {
+    // Simpan elemen pemicu yang stabil (tombol Login / menu mobile / tombol
+    // portal) agar fokus bisa dikembalikan setelah dialog login ditutup atau
+    // setelah alur login berlanjut ke portal.
+    const active = document.activeElement;
+    loginOriginRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
     setLoginRole(portal);
   }
 
@@ -286,17 +292,17 @@ export function PosterLanding() {
               <p className="eyebrow">Navigasi</p>
               <ul className="mt-3 space-y-1">
                 <li>
-                  <a href="#beranda" className="inline-flex min-h-11 items-center text-sm font-bold text-muted transition hover:text-primary">
+                  <a href="#beranda" className="inline-flex min-h-11 min-w-11 items-center text-sm font-bold text-muted transition hover:text-primary">
                     Beranda
                   </a>
                 </li>
                 <li>
-                  <a href="#tentang" className="inline-flex min-h-11 items-center text-sm font-bold text-muted transition hover:text-primary">
+                  <a href="#tentang" className="inline-flex min-h-11 min-w-11 items-center text-sm font-bold text-muted transition hover:text-primary">
                     Tentang
                   </a>
                 </li>
                 <li>
-                  <a href="#fitur" className="inline-flex min-h-11 items-center text-sm font-bold text-muted transition hover:text-primary">
+                  <a href="#fitur" className="inline-flex min-h-11 min-w-11 items-center text-sm font-bold text-muted transition hover:text-primary">
                     Fitur
                   </a>
                 </li>
@@ -304,7 +310,7 @@ export function PosterLanding() {
                   <button
                     type="button"
                     onClick={() => setIsMateriOpen(true)}
-                    className="inline-flex min-h-11 items-center text-sm font-bold text-muted transition hover:text-primary"
+                    className="inline-flex min-h-11 min-w-11 items-center text-sm font-bold text-muted transition hover:text-primary"
                   >
                     Materi
                   </button>
@@ -313,7 +319,7 @@ export function PosterLanding() {
                   <button
                     type="button"
                     onClick={() => setIsContactOpen(true)}
-                    className="inline-flex min-h-11 items-center text-sm font-bold text-muted transition hover:text-primary"
+                    className="inline-flex min-h-11 min-w-11 items-center text-sm font-bold text-muted transition hover:text-primary"
                   >
                     Kontak
                   </button>
@@ -404,6 +410,10 @@ export function PosterLanding() {
           role={loginRole}
           onClose={() => setLoginRole(null)}
           onSuccess={() => {
+            // Fokuskan pemicu stabil sebelum portal dibuka supaya dialog portal
+            // mencatatnya sebagai target pemulihan fokus (bukan tombol submit
+            // LoginDialog yang sedang beranimasi keluar).
+            loginOriginRef.current?.focus({ preventScroll: true });
             setActivePortal(loginRole);
             setLoginRole(null);
           }}

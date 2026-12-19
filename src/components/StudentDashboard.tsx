@@ -1,21 +1,45 @@
-import { FireExtinguisher, Flame, Target, CalendarDays } from 'lucide-react';
+import {
+  BookOpen,
+  CalendarDays,
+  CheckCircle2,
+  Flame,
+  RotateCcw,
+  Sparkles,
+  Target,
+  XCircle,
+} from 'lucide-react';
 import { useMemo } from 'react';
 import type { DemoStudent } from '../data/demo';
+import { EmptyState } from './ui/EmptyState';
 
 type StudentDashboardProps = {
   student: DemoStudent;
 };
 
-type SholatStatus = 'tepat' | 'qadha' | 'tidak';
-const sholatKeys: Array<keyof typeof statusColors> = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
-
-const statusColors: Record<string, SholatStatus> = {
-  subuh: 'tepat',
-  dzuhur: 'tepat',
-  ashar: 'tepat',
-  maghrib: 'tepat',
-  isya: 'tepat',
-};
+function StatusIcon({ status }: { status: string }) {
+  if (status === 'tepat') {
+    return (
+      <span className="inline-flex items-center justify-center text-success">
+        <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+        <span className="sr-only">Tepat</span>
+      </span>
+    );
+  }
+  if (status === 'qadha') {
+    return (
+      <span className="inline-flex items-center justify-center text-gold">
+        <RotateCcw aria-hidden="true" className="h-4 w-4" />
+        <span className="sr-only">Qadha</span>
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center justify-center text-error">
+      <XCircle aria-hidden="true" className="h-4 w-4" />
+      <span className="sr-only">Tidak</span>
+    </span>
+  );
+}
 
 export function StudentDashboard({ student }: StudentDashboardProps) {
   const stats = useMemo(() => {
@@ -32,9 +56,6 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
       if (hari.dhuha) dhuhaCount++;
       if (hari.istighosah) istighosahCount++;
 
-      const allTepat = [hari.subuh, hari.dzuhur, hari.ashar, hari.maghrib, hari.isya].every(
-        (s) => s === 'tepat',
-      );
       const allDone = [hari.subuh, hari.dzuhur, hari.ashar, hari.maghrib, hari.isya].every(
         (s) => s !== 'tidak',
       );
@@ -54,6 +75,18 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
     }
 
     const totalSholat = total * 5;
+    if (total === 0) {
+      return {
+        tepatPct: null as number | null,
+        qadhaPct: null as number | null,
+        tidakPct: null as number | null,
+        dhuhaPct: null as number | null,
+        istighosahPct: null as number | null,
+        streak: 0,
+        total: 0,
+      };
+    }
+
     return {
       tepatPct: Math.round((tepat / totalSholat) * 100),
       qadhaPct: Math.round((qadha / totalSholat) * 100),
@@ -83,7 +116,6 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
         days.push({ date: d, status: 'kosong' });
       } else {
         const statuses = [jurnal.subuh, jurnal.dzuhur, jurnal.ashar, jurnal.maghrib, jurnal.isya];
-        const unique = [...new Set(statuses)];
         const allTepat = statuses.every((s) => s === 'tepat');
         const allTidak = statuses.every((s) => s === 'tidak');
         days.push({
@@ -96,14 +128,41 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
   }, [student, year, month, daysInMonth, firstDay]);
 
   const weekData = student.jurnal.slice(-7);
+  const hasData = stats.total > 0;
+  const showPct = (value: number | null) => (value === null ? '—' : `${value}%`);
+
+  const statCards = [
+    {
+      label: 'Sholat Tepat Waktu',
+      value: stats.tepatPct,
+      icon: Target,
+      barClass: 'bg-success',
+    },
+    {
+      label: 'Dhuha',
+      value: stats.dhuhaPct,
+      icon: CalendarDays,
+      barClass: 'bg-gold',
+    },
+    {
+      label: 'Istighosah',
+      value: stats.istighosahPct,
+      icon: Sparkles,
+      barClass: 'bg-gold-bright',
+    },
+  ];
 
   return (
     <div className="space-y-5">
-      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
-        <h2 className="text-2xl font-extrabold">Selamat datang, {student.name}</h2>
-        <p className="mt-1 text-sm text-primary/70">{student.kelas} • NIS: {student.nis}</p>
+      <div className="card p-5">
+        <h2 className="text-xl font-extrabold text-primary sm:text-2xl">
+          Selamat datang, {student.name}
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          {student.kelas} • NIS: {student.nis}
+        </p>
         {stats.streak >= 3 && (
-          <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-gold/15 px-4 py-1.5 text-sm font-bold text-gold">
+          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-gold/15 px-4 py-1.5 text-sm font-bold text-gold">
             <Flame aria-hidden="true" className="h-5 w-5" />
             Streak {stats.streak} hari berturut-turut!
           </p>
@@ -111,123 +170,126 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-3xl border border-gold/25 bg-surface p-5 text-center">
-          <Target aria-hidden="true" className="mx-auto h-8 w-8 text-gold" />
-          <p className="mt-3 text-3xl font-extrabold text-primary">{stats.tepatPct}%</p>
-          <p className="mt-1 text-sm text-primary/60">Sholat Tepat Waktu</p>
-          <div className="mt-3 h-2 rounded-full bg-surface-dark">
+        {statCards.map(({ label, value, icon: Icon, barClass }) => (
+          <div key={label} className="card p-5 text-center">
+            <Icon aria-hidden="true" className="mx-auto h-7 w-7 text-gold" />
+            <p className="mt-3 text-3xl font-extrabold text-primary">{showPct(value)}</p>
+            <p className="mt-1 text-sm text-muted">{label}</p>
             <div
-              className="h-2 rounded-full bg-success transition-all"
-              style={{ width: `${stats.tepatPct}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="rounded-3xl border border-gold/25 bg-surface p-5 text-center">
-          <CalendarDays aria-hidden="true" className="mx-auto h-8 w-8 text-gold" />
-          <p className="mt-3 text-3xl font-extrabold text-primary">{stats.dhuhaPct}%</p>
-          <p className="mt-1 text-sm text-primary/60">Dhuha</p>
-          <div className="mt-3 h-2 rounded-full bg-surface-dark">
-            <div
-              className="h-2 rounded-full bg-gold transition-all"
-              style={{ width: `${stats.dhuhaPct}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="rounded-3xl border border-gold/25 bg-surface p-5 text-center">
-          <FireExtinguisher aria-hidden="true" className="mx-auto h-8 w-8 text-gold" />
-          <p className="mt-3 text-3xl font-extrabold text-primary">{stats.istighosahPct}%</p>
-          <p className="mt-1 text-sm text-primary/60">Istighosah</p>
-          <div className="mt-3 h-2 rounded-full bg-surface-dark">
-            <div
-              className="h-2 rounded-full bg-gold-bright transition-all"
-              style={{ width: `${stats.istighosahPct}%` }}
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
-        <h3 className="mb-4 text-lg font-bold">
-          {now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
-        </h3>
-        <div className="grid grid-cols-7 gap-1.5 text-center text-xs">
-          {['Mg', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb'].map((day) => (
-            <div key={day} className="py-1 font-bold text-primary/50">{day}</div>
-          ))}
-          {calendarDays.map((d, i) => (
-            <div
-              key={i}
-              className={`rounded-lg py-1.5 text-xs font-bold ${
-                d.status === 'kosong'
-                  ? 'text-primary/20'
-                  : d.status === 'tepat'
-                    ? 'bg-success/30 text-success'
-                    : d.status === 'qadha'
-                      ? 'bg-gold/30 text-gold'
-                      : d.status === 'campur'
-                        ? 'bg-gold/20 text-gold'
-                        : 'bg-red-500/20 text-red-400'
-              }`}
+              className="mt-3 h-2 overflow-hidden rounded-full bg-surface-dark"
+              role="progressbar"
+              aria-label={label}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={value ?? 0}
             >
-              {d.date || ''}
+              <div
+                className={`h-2 rounded-full transition-all ${barClass}`}
+                style={{ width: `${value ?? 0}%` }}
+              />
             </div>
-          ))}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-4 text-xs text-primary/60">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-success/30" /> Tepat
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-gold/30" /> Campur/Qadha
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-red-500/20" /> Tidak
-          </span>
-        </div>
+          </div>
+        ))}
       </div>
 
-      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
-        <h3 className="mb-4 text-lg font-bold">7 Hari Terakhir</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-center text-sm">
-            <thead>
-              <tr className="text-xs font-bold text-primary/60">
-                <th className="p-2 text-left">Tanggal</th>
-                <th className="p-2">Subuh</th>
-                <th className="p-2">Dzuhur</th>
-                <th className="p-2">Ashar</th>
-                <th className="p-2">Maghrib</th>
-                <th className="p-2">Isya</th>
-                <th className="p-2">Dhuha</th>
-              </tr>
-            </thead>
-            <tbody>
-              {weekData.map((hari) => {
-                const statusBadge = (s: string) => {
-                  if (s === 'tepat') return <span className="text-success">✓</span>;
-                  if (s === 'qadha') return <span className="text-gold">↻</span>;
-                  return <span className="text-red-400">✗</span>;
-                };
-                return (
-                  <tr key={hari.tanggal} className="border-t border-gold/10">
-                    <td className="p-2 text-left text-xs text-primary/60">
-                      {new Date(hari.tanggal).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' })}
-                    </td>
-                    <td className="p-2">{statusBadge(hari.subuh)}</td>
-                    <td className="p-2">{statusBadge(hari.dzuhur)}</td>
-                    <td className="p-2">{statusBadge(hari.ashar)}</td>
-                    <td className="p-2">{statusBadge(hari.maghrib)}</td>
-                    <td className="p-2">{statusBadge(hari.isya)}</td>
-                    <td className="p-2">{hari.dhuha ? <span className="text-success">✓</span> : <span className="text-red-400">✗</span>}</td>
+      {!hasData ? (
+        <EmptyState
+          icon={BookOpen}
+          title="Belum ada jurnal"
+          description="Jurnal ibadah harian belum tercatat. Ringkasan kalender dan tabel akan tampil setelah siswa mengisi jurnal."
+        />
+      ) : (
+        <>
+          <div className="card p-5">
+            <h3 className="mb-4 text-base font-bold text-primary">
+              {now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
+            </h3>
+            <div className="grid grid-cols-7 gap-1.5 text-center text-xs">
+              {['Mg', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb'].map((day) => (
+                <div key={day} className="py-1 font-bold text-muted">
+                  {day}
+                </div>
+              ))}
+              {calendarDays.map((d, i) => (
+                <div
+                  key={i}
+                  className={`rounded-lg py-1.5 text-xs font-bold ${
+                    d.status === 'kosong'
+                      ? 'text-muted/40'
+                      : d.status === 'tepat'
+                        ? 'bg-success/25 text-success'
+                        : d.status === 'campur'
+                          ? 'bg-gold/20 text-gold'
+                          : 'bg-error/20 text-error'
+                  }`}
+                >
+                  {d.date || ''}
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded bg-success/30" /> Tepat
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded bg-gold/30" /> Campur/Qadha
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded bg-error/20" /> Tidak
+              </span>
+            </div>
+          </div>
+
+          <div className="card p-5">
+            <h3 className="mb-4 text-base font-bold text-primary">7 Hari Terakhir</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[30rem] text-center text-sm">
+                <thead>
+                  <tr className="text-xs font-bold text-muted">
+                    <th className="p-2 text-left">Tanggal</th>
+                    <th className="p-2">Subuh</th>
+                    <th className="p-2">Dzuhur</th>
+                    <th className="p-2">Ashar</th>
+                    <th className="p-2">Maghrib</th>
+                    <th className="p-2">Isya</th>
+                    <th className="p-2">Dhuha</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                </thead>
+                <tbody>
+                  {weekData.map((hari) => (
+                    <tr key={hari.tanggal} className="border-t border-line">
+                      <td className="p-2 text-left text-xs text-muted">
+                        {new Date(hari.tanggal).toLocaleDateString('id-ID', {
+                          weekday: 'short',
+                          day: 'numeric',
+                        })}
+                      </td>
+                      <td className="p-2"><StatusIcon status={hari.subuh} /></td>
+                      <td className="p-2"><StatusIcon status={hari.dzuhur} /></td>
+                      <td className="p-2"><StatusIcon status={hari.ashar} /></td>
+                      <td className="p-2"><StatusIcon status={hari.maghrib} /></td>
+                      <td className="p-2"><StatusIcon status={hari.isya} /></td>
+                      <td className="p-2">
+                        {hari.dhuha ? (
+                          <span className="inline-flex items-center justify-center text-success">
+                            <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+                            <span className="sr-only">Ya</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center justify-center text-error">
+                            <XCircle aria-hidden="true" className="h-4 w-4" />
+                            <span className="sr-only">Tidak</span>
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

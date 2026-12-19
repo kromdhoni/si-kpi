@@ -84,9 +84,16 @@ export function SiteHeader({
     setMenuOpen(false);
   }
 
+  function closeMenuTo(action: () => void) {
+    // Keep focus on the header trigger that stays mounted, so dialogs opened
+    // from the drawer restore focus to the menu button instead of <body>.
+    menuButtonRef.current?.focus();
+    setMenuOpen(false);
+    action();
+  }
+
   function handleSelectPortal(portal: PortalKey) {
-    closeMenu();
-    onSelectPortal(portal);
+    closeMenuTo(() => onSelectPortal(portal));
   }
 
   const navLinkClass = (active: boolean) =>
@@ -211,10 +218,7 @@ export function SiteHeader({
                 ))}
                 <button
                   type="button"
-                  onClick={() => {
-                    closeMenu();
-                    onOpenMateri();
-                  }}
+                  onClick={() => closeMenuTo(onOpenMateri)}
                   className="flex min-h-12 items-center gap-3 rounded-xl px-4 text-left text-sm font-bold text-primary transition hover:bg-gold/10"
                 >
                   <BookOpen aria-hidden="true" className="h-4 w-4 text-gold" />
@@ -222,10 +226,7 @@ export function SiteHeader({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    closeMenu();
-                    onOpenContact();
-                  }}
+                  onClick={() => closeMenuTo(onOpenContact)}
                   className="flex min-h-12 items-center gap-3 rounded-xl px-4 text-left text-sm font-bold text-primary transition hover:bg-gold/10"
                 >
                   <Phone aria-hidden="true" className="h-4 w-4 text-gold" />
@@ -233,10 +234,7 @@ export function SiteHeader({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    closeMenu();
-                    onOpenUtilities();
-                  }}
+                  onClick={() => closeMenuTo(onOpenUtilities)}
                   className="flex min-h-12 items-center gap-3 rounded-xl px-4 text-left text-sm font-bold text-primary transition hover:bg-gold/10"
                 >
                   <Compass aria-hidden="true" className="h-4 w-4 text-gold" />
@@ -244,10 +242,7 @@ export function SiteHeader({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    closeMenu();
-                    onOpenDashboard();
-                  }}
+                  onClick={() => closeMenuTo(onOpenDashboard)}
                   className="flex min-h-12 items-center gap-3 rounded-xl px-4 text-left text-sm font-bold text-primary transition hover:bg-gold/10"
                 >
                   <LayoutDashboard aria-hidden="true" className="h-4 w-4 text-gold" />

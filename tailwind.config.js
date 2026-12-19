@@ -5,41 +5,50 @@ export default {
     extend: {
       colors: {
         // Primary text
-        primary: '#E1E0CC',
+        primary: '#EFEDDC',
+        muted: '#B9BFAE',
 
         // Backgrounds
         ink: '#020806',
         'body-bg': '#030F0B',
-        'bg-hero': '#00130f',
-        'bg-wrap': '#031A14',
+        hero: '#04150F',
+        'bg-hero': '#04150F',
+        'bg-wrap': '#071812',
 
         // Gold accent palette
         gold: {
           DEFAULT: '#C8A95B',
-          bright: '#F7E7B5',
+          bright: '#F3E3B3',
           light: '#D4B96A',
           dark: '#B8954A',
         },
 
+        // Hairline borders
+        line: 'rgba(200, 169, 91, 0.22)',
+        'line-strong': 'rgba(200, 169, 91, 0.55)',
+
         // Surface greens (from dark to light)
         surface: {
-          DEFAULT: '#003326',    // card bg
-          elevated: '#00281f',   // dialog/container bg
-          dark: '#001a14',       // input/table bg
-          hero: '#061A13',       // hero section
-          card: '#102018',
-          'card-light': '#0B1712',
-          hover: '#064331',      // hover state
+          DEFAULT: '#0B1F18', // card bg
+          elevated: '#0F2A21', // dialog/container bg
+          dark: '#071812', // input/table bg
+          hero: '#04150F', // hero section
+          card: '#0B1F18',
+          'card-light': '#071812',
+          hover: '#12352A', // hover state
         },
 
         // Status semantic colors
-        success: '#78B96A',
-        error: '#EF4444',
+        success: '#7FCB8F',
+        warning: '#E9C46A',
+        info: '#8FD3E8',
+        error: '#FCA5A5',
 
         // Text on gold buttons
         'on-gold': '#062017',
       },
       fontFamily: {
+        sans: ['Almarai', 'system-ui', 'sans-serif'],
         display: ['"Cinzel Decorative"', 'serif'],
         serif: ['"Instrument Serif"', 'serif'],
       },

@@ -12,7 +12,6 @@ import {
   UsersRound,
 } from 'lucide-react';
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { features } from '../data/features';
 import { portals, type PortalKey } from '../data/portals';
 import { useAuth } from '../context/AuthContext';
@@ -25,6 +24,7 @@ import { PortalWorkspace } from './PortalWorkspace';
 import { DashboardDialog } from './DashboardDialog';
 import { MateriPage } from './MateriPage';
 import { SectionHeading } from './ui/SectionHeading';
+import { Modal } from './ui/Modal';
 
 const principles = [
   {
@@ -410,26 +410,16 @@ export function PosterLanding() {
         />
       ) : null}
 
-      <AnimatePresence>
-        {isMateriOpen && (
-          <motion.div
-            key="materi-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="materi-title"
-            className="fixed inset-0 z-[130] flex items-end bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6"
-            onClick={() => setIsMateriOpen(false)}
-          >
-            <div onClick={(e) => e.stopPropagation()}>
-              <MateriPage onClose={() => setIsMateriOpen(false)} />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Modal
+        open={isMateriOpen}
+        onClose={() => setIsMateriOpen(false)}
+        labelledBy="materi-title"
+        maxWidth="max-w-4xl"
+        panelClassName="p-0"
+        hideClose
+      >
+        <MateriPage onClose={() => setIsMateriOpen(false)} />
+      </Modal>
     </div>
   );
 }

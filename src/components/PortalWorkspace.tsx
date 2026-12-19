@@ -1,7 +1,7 @@
 import {
   BookOpen,
-  CalendarCheck,
   CalendarDays,
+  Check,
   CheckCircle2,
   ClipboardCheck,
   Download,
@@ -10,23 +10,27 @@ import {
   Flame,
   Lock,
   LogOut,
+  Pencil,
+  Plus,
+  RotateCcw,
   Save,
+  Star,
   Target,
   Unlock,
   UserCheck,
   X,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { classRosters, totalStudents } from '../data/students';
 import type { PortalKey } from './LoginPortalButton';
 import { useAuth } from '../context/AuthContext';
 import type { UserProfile } from '../context/AuthContext';
 import type { Material } from '../utils/firestore';
-import { MuslimUtilitiesDialog } from './MuslimUtilitiesDialog';
 import { studentsByClass } from '../data/demo';
 import { exportCsv } from '../utils/export';
 import { KartuKendaliDialog } from './KartuKendaliDialog';
+import { EmptyState } from './ui/EmptyState';
+import { Modal } from './ui/Modal';
 
 type PortalWorkspaceProps = {
   activePortal: PortalKey | null;
@@ -41,58 +45,89 @@ const portalTitles: Record<PortalKey, string> = {
 };
 
 export function PortalWorkspace({ activePortal, profile, onClose }: PortalWorkspaceProps) {
-  return (
-    <AnimatePresence>
-      {activePortal && (
-        <motion.div
-          key="portal-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="portal-title"
-          className="fixed inset-0 z-[100] flex items-end bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-6"
-        >
-          <motion.div
-            key="portal-content"
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="mx-auto max-h-[92dvh] w-full max-w-6xl overflow-y-auto rounded-[2rem] border border-gold/55 bg-surface-elevated p-4 text-primary shadow-[0_30px_120px_rgba(0,0,0,0.65)] sm:p-6"
-          >
-            <header className="flex items-start justify-between gap-4 border-b border-gold/25 pb-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.28em] text-gold">
-              SI-KPI
-            </p>
-            <h2 id="portal-title" className="mt-2 text-2xl font-extrabold sm:text-3xl">
-              {portalTitles[activePortal]}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup portal"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-black/20 text-primary transition hover:bg-gold/10"
-          >
-            <X aria-hidden="true" className="h-5 w-5" />
-          </button>
-        </header>
+  const [lastPortal, setLastPortal] = useState<PortalKey | null>(activePortal);
 
-        <div className="pt-5">
-          {activePortal === 'siswa' ? <StudentPortal profile={profile} onClose={onClose} /> : null}
-          {activePortal === 'orang-tua' ? <ParentPortal profile={profile} /> : null}
-          {activePortal === 'guru-admin' ? <TeacherPortal profile={profile} onClose={onClose} /> : null}
-        </div>
-        </motion.div>
-        </motion.div>
-        )}
-        </AnimatePresence>
-        );
-        }
+  useEffect(() => {
+    if (activePortal) setLastPortal(activePortal);
+  }, [activePortal]);
+
+  const portal = activePortal ?? lastPortal;
+
+  return (
+    <Modal
+      open={!!activePortal}
+      onClose={onClose}
+      labelledBy="portal-title"
+      maxWidth="max-w-6xl"
+      panelClassName="p-4 sm:p-6"
+      zIndex={100}
+      hideClose
+    >
+      {portal ? (
+        <>
+          <header className="flex items-start justify-between gap-4 border-b border-line pb-4">
+            <div className="min-w-0">
+              <p className="eyebrow">SI-KPI</p>
+              <h2 id="portal-title" className="mt-2 text-2xl font-extrabold text-primary sm:text-3xl">
+                {portalTitles[portal]}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup portal"
+              className="icon-btn shrink-0"
+            >
+              <X aria-hidden="true" className="h-5 w-5" />
+            </button>
+          </header>
+
+          <div className="pt-5">
+            {portal === 'siswa' ? <StudentPortal profile={profile} onClose={onClose} /> : null}
+            {portal === 'orang-tua' ? <ParentPortal profile={profile} /> : null}
+            {portal === 'guru-admin' ? <TeacherPortal profile={profile} onClose={onClose} /> : null}
+          </div>
+        </>
+      ) : null}
+    </Modal>
+  );
+}
+
+function CheckCard({
+  label,
+  checked,
+  onChange,
+  className = '',
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  className?: string;
+}) {
+  return (
+    <label
+      className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm transition ${
+        checked ? 'border-gold/60 bg-gold/10' : 'border-line bg-surface-dark/40 hover:border-gold/40'
+      } ${className}`}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="peer sr-only"
+      />
+      <span
+        aria-hidden="true"
+        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition peer-focus-visible:ring-2 peer-focus-visible:ring-gold peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface ${
+          checked ? 'border-gold bg-gold text-on-gold' : 'border-gold/40 bg-surface-dark text-transparent'
+        }`}
+      >
+        <Check className="h-4 w-4" strokeWidth={3} />
+      </span>
+      <span className="font-bold text-primary">{label}</span>
+    </label>
+  );
+}
 
 function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onClose: () => void }) {
   const { logout } = useAuth();
@@ -107,7 +142,6 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [fetchError, setFetchError] = useState('');
-  const [isUtilitiesOpen, setIsUtilitiesOpen] = useState(false);
   const [todayForm, setTodayForm] = useState({
     subuh: 'tidak', dzuhur: 'tidak', ashar: 'tidak', maghrib: 'tidak', isya: 'tidak', dhuha: false, istighosah: false,
   });
@@ -221,43 +255,39 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
 
   if (loading) {
     return (
-      <div className="animate-pulse space-y-5" aria-label="Memuat data portal siswa">
-        {/* Greeting card skeleton */}
-        <div className="rounded-3xl border border-gold/35 bg-surface/50 p-5">
+      <div className="animate-pulse space-y-5" role="status" aria-label="Memuat data portal siswa">
+        <div className="card p-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 space-y-3">
-              <div className="h-7 w-64 rounded bg-surface-dark" />
-              <div className="h-4 w-48 rounded bg-surface-dark" />
+              <div className="h-7 w-2/3 rounded bg-surface-dark" />
+              <div className="h-4 w-1/2 rounded bg-surface-dark" />
             </div>
-            <div className="h-10 w-24 rounded-xl bg-surface-dark" />
+            <div className="h-11 w-24 rounded-full bg-surface-dark" />
           </div>
         </div>
-        {/* Journal form skeleton */}
-        <div className="rounded-3xl border border-gold/35 bg-surface/50 p-5">
+        <div className="card p-5">
           <div className="mb-4 h-5 w-40 rounded bg-surface-dark" />
           <div className="grid gap-3 sm:grid-cols-2">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="rounded-2xl border border-primary/10 bg-black/15 p-3">
+              <div key={i} className="rounded-xl border border-line bg-surface-dark/40 p-3">
                 <div className="mb-2 h-4 w-16 rounded bg-surface-dark" />
-                <div className="h-11 w-full rounded-xl bg-surface-dark" />
+                <div className="h-12 w-full rounded-xl bg-surface-dark" />
               </div>
             ))}
-            <div className="rounded-2xl border border-primary/10 bg-black/15 p-3">
-              <div className="h-5 w-16 rounded bg-surface-dark" />
-            </div>
-            <div className="rounded-2xl border border-primary/10 bg-black/15 p-3">
-              <div className="h-5 w-24 rounded bg-surface-dark" />
-            </div>
+            {[...Array(2)].map((_, i) => (
+              <div key={i} className="flex min-h-12 items-center rounded-xl border border-line bg-surface-dark/40 p-3">
+                <div className="h-5 w-28 rounded bg-surface-dark" />
+              </div>
+            ))}
           </div>
-          <div className="mt-5 h-12 w-44 rounded-xl bg-surface-dark" />
+          <div className="mt-5 h-11 w-44 rounded-full bg-surface-dark" />
         </div>
-        {/* Stat cards skeleton */}
         <div className="grid gap-4 sm:grid-cols-3">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="rounded-3xl border border-gold/25 bg-surface/50 p-5 text-center">
+            <div key={i} className="card p-5 text-center">
               <div className="mx-auto h-8 w-8 rounded-full bg-surface-dark" />
-              <div className="mt-3 mx-auto h-8 w-20 rounded bg-surface-dark" />
-              <div className="mt-2 mx-auto h-4 w-28 rounded bg-surface-dark" />
+              <div className="mx-auto mt-3 h-8 w-20 rounded bg-surface-dark" />
+              <div className="mx-auto mt-2 h-4 w-28 rounded bg-surface-dark" />
               <div className="mt-3 h-2 w-full rounded-full bg-surface-dark" />
             </div>
           ))}
@@ -265,16 +295,17 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
       </div>
     );
   }
-  
+
   if (fetchError) {
     return (
-      <div className="rounded-3xl border border-red-500/40 bg-red-500/10 p-5 text-center">
-        <p className="font-bold text-red-400">{fetchError}</p>
+      <div className="card border-error/40 bg-error/10 p-5 text-center" role="alert">
+        <p className="font-bold text-error">{fetchError}</p>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-red-500/20 px-4 text-sm font-bold text-red-400 hover:bg-red-500/30"
+          className="btn-primary mt-4"
         >
+          <RotateCcw aria-hidden="true" className="h-4 w-4" />
           Muat Ulang
         </button>
       </div>
@@ -283,11 +314,11 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
 
   return (
     <div className="space-y-5">
-      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
+      <div className="card p-5">
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-extrabold">Selamat datang, {studentName}</h2>
-            <p className="mt-1 text-sm text-primary/70">{studentClass} • NIS: {studentNis}</p>
+          <div className="min-w-0">
+            <h2 className="text-2xl font-extrabold text-primary">Selamat datang, {studentName}</h2>
+            <p className="mt-1 text-sm text-muted">{studentClass} • NIS: {studentNis}</p>
             {stats.streak >= 3 ? (
               <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-gold/15 px-4 py-1.5 text-sm font-bold text-gold">
                 <Flame aria-hidden="true" className="h-5 w-5" />
@@ -298,7 +329,7 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
           <button
             type="button"
             onClick={async () => { await logout(); onClose(); }}
-            className="flex shrink-0 items-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-bold text-red-400 transition hover:bg-red-500/20"
+            className="btn-danger shrink-0"
           >
             <LogOut aria-hidden="true" className="h-4 w-4" />
             Keluar
@@ -306,27 +337,33 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
         </div>
       </div>
 
-      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
-        <h3 className="mb-4 text-lg font-bold">Jurnal Hari Ini</h3>
+      <div className="card p-5">
+        <h3 className="mb-4 text-lg font-bold text-primary">Jurnal Hari Ini</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           {prayerStatuses.map((key) => {
             const locked = key === 'dzuhur' ? dzuhurLocked : key === 'ashar' ? asharLocked : false;
             const guruValue = key === 'dzuhur' ? todayEntry?.dzuhur_guru : key === 'ashar' ? todayEntry?.ashar_guru : null;
             return (
-              <label key={key} className={`rounded-2xl border ${locked ? 'border-gold/50 bg-gold/10' : 'border-primary/10 bg-black/15'} p-3 text-sm`}>
-                <span className="mb-2 flex items-center gap-1.5 font-bold capitalize">
+              <label
+                key={key}
+                className={`rounded-xl border p-3 text-sm ${
+                  locked ? 'border-gold/50 bg-gold/10' : 'border-line bg-surface-dark/40'
+                }`}
+              >
+                <span className="mb-2 flex items-center gap-1.5 font-bold capitalize text-primary">
                   {key}
                   {locked ? <Lock aria-hidden="true" className="h-3 w-3 text-gold" /> : null}
                 </span>
                 {locked ? (
-                  <div className="flex min-h-11 items-center rounded-xl border border-gold/25 bg-surface-dark px-3 text-sm font-bold text-gold">
+                  <div className="flex min-h-12 items-center rounded-xl border border-gold/25 bg-surface-dark px-3 text-sm font-bold text-gold">
                     {guruValue === 'tepat' ? 'Tepat waktu (dari guru)' : guruValue === 'qadha' ? 'Qadha (dari guru)' : guruValue === 'tidak' ? 'Tidak sholat (dari guru)' : '-'}
                   </div>
                 ) : (
                   <select
                     value={todayForm[key]}
                     onChange={(e) => setTodayForm((f) => ({ ...f, [key]: e.target.value }))}
-                    className="min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
+                    aria-label={`Status sholat ${key}`}
+                    className="field"
                   >
                     <option value="tepat">Tepat waktu</option>
                     <option value="qadha">Qadha</option>
@@ -336,32 +373,36 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
               </label>
             );
           })}
-          <label className="flex items-center gap-3 rounded-2xl border border-primary/10 bg-black/15 p-3 text-sm">
-            <input
-              type="checkbox"
-              checked={todayForm.dhuha}
-              onChange={(e) => setTodayForm((f) => ({ ...f, dhuha: e.target.checked }))}
-              className="h-5 w-5 accent-gold"
-            />
-            <span className="font-bold">Dhuha</span>
-          </label>
-          <label className="flex items-center gap-3 rounded-2xl border border-primary/10 bg-black/15 p-3 text-sm">
-            <input
-              type="checkbox"
-              checked={todayForm.istighosah}
-              onChange={(e) => setTodayForm((f) => ({ ...f, istighosah: e.target.checked }))}
-              className="h-5 w-5 accent-gold"
-            />
-            <span className="font-bold">Istighosah</span>
-          </label>
+          <CheckCard
+            label="Dhuha"
+            checked={todayForm.dhuha}
+            onChange={(checked) => setTodayForm((f) => ({ ...f, dhuha: checked }))}
+          />
+          <CheckCard
+            label="Istighosah"
+            checked={todayForm.istighosah}
+            onChange={(checked) => setTodayForm((f) => ({ ...f, istighosah: checked }))}
+          />
         </div>
         <button
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold px-5 font-extrabold text-on-gold transition hover:bg-gold-light disabled:opacity-50"
+          className="btn-primary mt-5"
         >
-          {saving ? 'Menyimpan...' : saved ? 'Tersimpan ✓' : <><CheckCircle2 aria-hidden="true" className="h-5 w-5" /> Simpan Jurnal</>}
+          {saving ? (
+            'Menyimpan...'
+          ) : saved ? (
+            <>
+              <CheckCircle2 aria-hidden="true" className="h-5 w-5" />
+              Tersimpan
+            </>
+          ) : (
+            <>
+              <CheckCircle2 aria-hidden="true" className="h-5 w-5" />
+              Simpan Jurnal
+            </>
+          )}
         </button>
       </div>
 
@@ -371,78 +412,129 @@ function StudentPortal({ profile, onClose }: { profile: UserProfile | null; onCl
         <StatCard icon={FireExtinguisher} value={`${stats.istighosahPct}%`} label="Istighosah" barColor="bg-gold-bright" barWidth={stats.istighosahPct} />
       </div>
 
-      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
-        <h3 className="mb-4 text-lg font-bold">
+      <div className="card p-5">
+        <h3 className="mb-4 text-lg font-bold text-primary">
           {now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
         </h3>
         <div className="grid grid-cols-7 gap-1.5 text-center text-xs">
           {['Mg', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb'].map((day) => (
-            <div key={day} className="py-1 font-bold text-primary/50">{day}</div>
+            <div key={day} className="py-1 font-bold text-muted">{day}</div>
           ))}
           {calendarDays.map((d, i) => (
-            <div key={i} className={`rounded-lg py-1.5 text-xs font-bold ${
-              d.status === 'kosong' ? 'text-primary/20' : d.status === 'tepat' ? 'bg-success/30 text-success' : d.status === 'qadha' ? 'bg-gold/30 text-gold' : d.status === 'campur' ? 'bg-gold/20 text-gold' : 'bg-red-500/20 text-red-400'
-            }`}>{d.date || ''}</div>
+            <div
+              key={i}
+              className={`rounded-lg py-1.5 text-xs font-bold ${
+                d.status === 'kosong'
+                  ? 'text-muted/40'
+                  : d.status === 'tepat'
+                    ? 'bg-success/20 text-success'
+                    : d.status === 'qadha' || d.status === 'campur'
+                      ? 'bg-gold/20 text-gold'
+                      : 'bg-error/15 text-error'
+              }`}
+            >
+              {d.date || ''}
+            </div>
           ))}
         </div>
-        <div className="mt-3 flex flex-wrap gap-4 text-xs text-primary/60">
+        <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted">
           <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-success/30" /> Tepat</span>
           <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-gold/30" /> Campur/Qadha</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-red-500/20" /> Tidak</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-error/25" /> Tidak</span>
         </div>
       </div>
 
-      <div className="rounded-3xl border border-gold/35 bg-surface p-5">
-        <h3 className="mb-4 text-lg font-bold">7 Hari Terakhir</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-center text-sm">
-            <thead>
-              <tr className="text-xs font-bold text-primary/60">
-                <th className="p-2 text-left">Tanggal</th>
-                <th className="p-2">Subuh</th>
-                <th className="p-2">Dzuhur</th>
-                <th className="p-2">Ashar</th>
-                <th className="p-2">Maghrib</th>
-                <th className="p-2">Isya</th>
-                <th className="p-2">Dhuha</th>
-              </tr>
-            </thead>
-            <tbody>
-              {weekData.map((hari) => (
-                <tr key={hari.tanggal} className="border-t border-gold/10">
-                  <td className="p-2 text-left text-xs text-primary/60">
-                    {new Date(hari.tanggal).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' })}
-                  </td>
-                  <td className="p-2">{badgeSholat(hari.subuh)}</td>
-                  <td className="p-2">{badgeSholat(hari.dzuhur_locked ? (hari.dzuhur_guru || hari.dzuhur) : hari.dzuhur)}</td>
-                  <td className="p-2">{badgeSholat(hari.ashar_locked ? (hari.ashar_guru || hari.ashar) : hari.ashar)}</td>
-                  <td className="p-2">{badgeSholat(hari.maghrib)}</td>
-                  <td className="p-2">{badgeSholat(hari.isya)}</td>
-                  <td className="p-2">{hari.dhuha ? <span className="text-success">✓</span> : <span className="text-red-400">✗</span>}</td>
+      <div className="card p-5">
+        <h3 className="mb-4 text-lg font-bold text-primary">7 Hari Terakhir</h3>
+        {weekData.length === 0 ? (
+          <EmptyState
+            icon={CalendarDays}
+            title="Belum ada jurnal"
+            description="Isi jurnal hari ini untuk mulai melihat riwayat tujuh hari terakhir."
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[32rem] text-center text-sm">
+              <thead>
+                <tr className="text-xs font-bold text-muted">
+                  <th className="p-2 text-left">Tanggal</th>
+                  <th className="p-2">Subuh</th>
+                  <th className="p-2">Dzuhur</th>
+                  <th className="p-2">Ashar</th>
+                  <th className="p-2">Maghrib</th>
+                  <th className="p-2">Isya</th>
+                  <th className="p-2">Dhuha</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {weekData.map((hari) => (
+                  <tr key={hari.tanggal} className="border-t border-line">
+                    <td className="p-2 text-left text-xs text-muted">
+                      {new Date(hari.tanggal).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' })}
+                    </td>
+                    <td className="p-2">{badgeSholat(hari.subuh)}</td>
+                    <td className="p-2">{badgeSholat(hari.dzuhur_locked ? (hari.dzuhur_guru || hari.dzuhur) : hari.dzuhur)}</td>
+                    <td className="p-2">{badgeSholat(hari.ashar_locked ? (hari.ashar_guru || hari.ashar) : hari.ashar)}</td>
+                    <td className="p-2">{badgeSholat(hari.maghrib)}</td>
+                    <td className="p-2">{badgeSholat(hari.isya)}</td>
+                    <td className="p-2">
+                      {hari.dhuha ? (
+                        <span className="inline-flex items-center justify-center text-success">
+                          <Check aria-hidden="true" className="h-4 w-4" />
+                          <span className="sr-only">Ya</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center justify-center text-error">
+                          <X aria-hidden="true" className="h-4 w-4" />
+                          <span className="sr-only">Tidak</span>
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
 function badgeSholat(s: string) {
-  if (s === 'tepat') return <span className="text-success">✓</span>;
-  if (s === 'qadha') return <span className="text-gold">↻</span>;
-  return <span className="text-red-400">✗</span>;
+  if (s === 'tepat') {
+    return (
+      <span className="inline-flex items-center justify-center text-success">
+        <Check aria-hidden="true" className="h-4 w-4" />
+        <span className="sr-only">Tepat</span>
+      </span>
+    );
+  }
+  if (s === 'qadha') {
+    return (
+      <span className="inline-flex items-center justify-center text-gold">
+        <RotateCcw aria-hidden="true" className="h-4 w-4" />
+        <span className="sr-only">Qadha</span>
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center justify-center text-error">
+      <X aria-hidden="true" className="h-4 w-4" />
+      <span className="sr-only">Tidak</span>
+    </span>
+  );
 }
 
 function StatCard({ icon: Icon, value, label, barColor, barWidth }: { icon: typeof Flame; value: string; label: string; barColor: string; barWidth: number }) {
+  const width = Math.min(100, Math.max(0, barWidth));
   return (
-    <div className="rounded-3xl border border-gold/25 bg-surface p-5 text-center">
+    <div className="card p-5 text-center">
       <Icon aria-hidden="true" className="mx-auto h-8 w-8 text-gold" />
       <p className="mt-3 text-3xl font-extrabold text-primary">{value}</p>
-      <p className="mt-1 text-sm text-primary/60">{label}</p>
+      <p className="mt-1 text-sm text-muted">{label}</p>
       <div className="mt-3 h-2 rounded-full bg-surface-dark">
-        <div className={`h-2 rounded-full ${barColor} transition-all`} style={{ width: `${barWidth}%` }} />
+        <div className={`h-2 rounded-full ${barColor} transition-all`} style={{ width: `${width}%` }} />
       </div>
     </div>
   );
@@ -473,28 +565,28 @@ function ParentPortal({ profile }: { profile: UserProfile | null }) {
 
   if (loading) {
     return (
-      <div className="animate-pulse" aria-label="Memuat data portal orang tua">
+      <div className="animate-pulse" role="status" aria-label="Memuat data portal orang tua">
         <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="rounded-3xl border border-gold/35 bg-surface/50 p-5">
+          <div className="card p-5">
             <div className="mb-4 flex items-center gap-3">
               <div className="h-6 w-6 rounded-full bg-surface-dark" />
               <div className="h-6 w-48 rounded bg-surface-dark" />
             </div>
             <div className="grid gap-3 text-sm">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="rounded-2xl border border-primary/10 bg-black/15 p-4">
+                <div key={i} className="rounded-xl border border-line bg-surface-dark/40 p-4">
                   <div className="h-3 w-20 rounded bg-surface-dark" />
                   <div className="mt-1 h-5 w-32 rounded bg-surface-dark" />
                 </div>
               ))}
             </div>
-            <div className="mt-5 h-12 w-full rounded-xl bg-surface-dark" />
+            <div className="mt-5 h-11 w-full rounded-full bg-surface-dark" />
           </div>
-          <div className="rounded-3xl border border-gold/35 bg-surface/50 p-5">
+          <div className="card p-5">
             <div className="mb-4 h-6 w-36 rounded bg-surface-dark" />
             <div className="grid gap-3 sm:grid-cols-2">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="rounded-2xl border border-primary/10 bg-black/15 p-3">
+                <div key={i} className="rounded-xl border border-line bg-surface-dark/40 p-3">
                   <div className="h-4 w-16 rounded bg-surface-dark" />
                   <div className="mt-1 h-4 w-24 rounded bg-surface-dark" />
                 </div>
@@ -508,10 +600,10 @@ function ParentPortal({ profile }: { profile: UserProfile | null }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-      <section className="rounded-3xl border border-gold/35 bg-surface p-4 sm:p-5">
+      <section className="card p-4 sm:p-5">
         <div className="mb-4 flex items-center gap-3">
           <UserCheck aria-hidden="true" className="h-6 w-6 text-gold" />
-          <h3 className="text-xl font-bold">Ringkasan Anak</h3>
+          <h3 className="text-xl font-bold text-primary">Ringkasan Anak</h3>
         </div>
         <div className="grid gap-3 text-sm">
           <InfoRow label="Nama" value={studentName} />
@@ -521,39 +613,57 @@ function ParentPortal({ profile }: { profile: UserProfile | null }) {
         </div>
         <button
           type="button"
-          className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold px-5 font-extrabold text-on-gold"
+          className="btn-primary mt-5 w-full"
         >
           <CheckCircle2 aria-hidden="true" className="h-5 w-5" />
           Setujui Jurnal Hari Ini
         </button>
       </section>
 
-      <section className="rounded-3xl border border-gold/35 bg-surface p-4 sm:p-5">
-        <h3 className="text-xl font-bold">Jurnal Terbaru</h3>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {prayerRowsLocal.map((name, i) => {
-            if (name === 'Dhuha') {
+      <section className="card p-4 sm:p-5">
+        <h3 className="text-xl font-bold text-primary">Jurnal Terbaru</h3>
+        {!today ? (
+          <div className="mt-4">
+            <EmptyState
+              icon={CalendarDays}
+              title="Belum ada jurnal"
+              description="Jurnal harian ananda akan tampil di sini setelah diisi."
+            />
+          </div>
+        ) : (
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {prayerRowsLocal.map((name) => {
+              if (name === 'Dhuha') {
+                return (
+                  <div key={name} className="rounded-xl border border-line bg-surface-dark/40 p-3">
+                    <p className="text-sm font-bold text-primary">{name}</p>
+                    <p className="mt-1 text-sm text-muted">{today.dhuha ? 'Ya' : 'Tidak'}</p>
+                  </div>
+                );
+              }
+              const key = name.toLowerCase() as 'subuh' | 'dzuhur' | 'ashar' | 'maghrib' | 'isya';
+              const status = today[key] ?? '-';
+              const statusLabel = status === 'tepat' ? 'Tepat waktu' : status === 'qadha' ? 'Qadha' : status === 'tidak' ? 'Belum' : '-';
               return (
-                <div key={name} className="rounded-2xl border border-primary/10 bg-black/15 p-3">
-                  <p className="text-sm font-bold">{name}</p>
-                  <p className="mt-1 text-sm text-primary/70">{today?.dhuha ? 'Ya' : 'Tidak'}</p>
+                <div key={name} className="rounded-xl border border-line bg-surface-dark/40 p-3">
+                  <p className="text-sm font-bold text-primary">{name}</p>
+                  <p className="mt-1 text-sm text-muted">{statusLabel}</p>
                 </div>
               );
-            }
-            const key = name.toLowerCase() as 'subuh' | 'dzuhur' | 'ashar' | 'maghrib' | 'isya';
-            const status = today?.[key] ?? '-';
-            const statusLabel = status === 'tepat' ? 'Tepat waktu' : status === 'qadha' ? 'Qadha' : status === 'tidak' ? 'Belum' : '-';
-            return (
-              <div key={name} className="rounded-2xl border border-primary/10 bg-black/15 p-3">
-                <p className="text-sm font-bold">{name}</p>
-                <p className="mt-1 text-sm text-primary/70">{statusLabel}</p>
-              </div>
-            );
-          })}
-        </div>
+            })}
+          </div>
+        )}
       </section>
     </div>
   );
+}
+
+function lockButtonClass(locked: boolean) {
+  return `flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition ${
+    locked
+      ? 'border-gold/50 bg-gold/20 text-gold'
+      : 'border-line bg-surface-dark text-muted hover:border-gold/40 hover:text-primary'
+  }`;
 }
 
 function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onClose: () => void }) {
@@ -643,16 +753,6 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
     return count;
   }, [students, todayJournalMap]);
 
-  const ngajiValues = inputStudents();
-
-  function inputStudents() {
-    const vals: string[] = [];
-    for (const s of students) {
-      if (inputs[s.nis]?.ngaji) vals.push(inputs[s.nis].ngaji);
-    }
-    return vals;
-  }
-
   const avgNgaji = useMemo(() => {
     const grades: Record<string, number> = { A: 4, B: 3, C: 2, D: 1 };
     const vals = students.map((s) => inputs[s.nis]?.ngaji).filter(Boolean);
@@ -665,33 +765,33 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-3xl border border-gold/35 bg-surface p-5">
-        <div>
-          <h2 className="text-xl font-extrabold">Selamat datang, {teacherName}</h2>
-          <p className="mt-1 text-sm text-primary/70">Portal Guru/Admin</p>
+      <div className="card flex items-start justify-between gap-4 p-5">
+        <div className="min-w-0">
+          <h2 className="text-xl font-extrabold text-primary">Selamat datang, {teacherName}</h2>
+          <p className="mt-1 text-sm text-muted">Portal Guru/Admin</p>
         </div>
         <button
           type="button"
           onClick={async () => { await logout(); onClose(); }}
-          className="flex shrink-0 items-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-bold text-red-400 transition hover:bg-red-500/20"
+          className="btn-danger shrink-0"
         >
           <LogOut aria-hidden="true" className="h-4 w-4" />
           Keluar
         </button>
       </div>
       <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-        <section className="rounded-3xl border border-gold/35 bg-surface p-4 sm:p-5">
-          <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <section className="card p-4 sm:p-5">
+          <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-center gap-3">
-              <ClipboardCheck aria-hidden="true" className="h-6 w-6 text-gold" />
-              <h3 className="text-xl font-bold">Input Sholat Sekolah</h3>
+              <ClipboardCheck aria-hidden="true" className="h-6 w-6 shrink-0 text-gold" />
+              <h3 className="text-xl font-bold text-primary">Input Sholat Sekolah</h3>
             </div>
-            <label className="text-sm font-bold text-primary/75">
-              Kelas
+            <label className="w-full sm:w-48">
+              <span className="field-label">Kelas</span>
               <select
                 value={className}
                 onChange={(event) => setClassName(event.target.value)}
-                className="mt-2 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary sm:w-48"
+                className="field"
               >
                 {classRosters.map((classRoster) => (
                   <option key={classRoster.className} value={classRoster.className}>
@@ -702,94 +802,235 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
             </label>
           </div>
           {loading ? (
-            <div className="flex items-center justify-center py-12 text-primary/60">
+            <div className="flex items-center justify-center py-12 text-muted" role="status">
               <div className="h-8 w-8 animate-spin rounded-full border-2 border-gold border-t-transparent" />
               <span className="ml-3">Memuat data...</span>
             </div>
+          ) : students.length === 0 ? (
+            <EmptyState
+              icon={UserCheck}
+              title="Tidak ada siswa di kelas ini"
+              description="Pilih kelas lain untuk melihat daftar siswa."
+            />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[48rem] text-left text-sm">
-                <thead className="text-gold">
-                  <tr>
-                    <th className="py-3">Siswa</th>
-                    <th>Dzuhur</th>
-                    <th>Kunci</th>
-                    <th>Ashar</th>
-                    <th>Kunci</th>
-                    <th>Ngaji</th>
-                    <th>Catatan</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-primary/10">
-                  {students.map((s) => {
-                    const inp = inputs[s.nis] || {};
-                    const isSaving = savingNis === s.nis;
-                    const todayJournal = todayJournalMap[s.nis];
-                    const siswaEntry = todayJournal;
-                    return (
-                      <tr key={s.nis}>
-                        <td className="py-3 pr-2 font-bold">
-                          <span className="text-[10px] text-primary/50">{s.nis}</span><br />
-                          {s.nama}
-                        </td>
-                        <td>
-                          <select
-                            value={inp.dzuhur_guru}
-                            onChange={(e) => updateStudent(s.nis, 'dzuhur_guru', e.target.value)}
-                            className="min-h-10 w-28 rounded-xl border border-gold/25 bg-surface-dark px-2 text-primary"
-                          >
-                            <option value="">--</option>
-                            <option value="tepat">Tepat</option>
-                            <option value="qadha">Qadha</option>
-                            <option value="tidak">Tidak</option>
-                          </select>
+            <>
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[48rem] text-left text-sm">
+                  <thead className="text-gold">
+                    <tr>
+                      <th className="py-3 pr-2">Siswa</th>
+                      <th className="pr-2">Dzuhur</th>
+                      <th className="pr-2">Kunci</th>
+                      <th className="pr-2">Ashar</th>
+                      <th className="pr-2">Kunci</th>
+                      <th className="pr-2">Ngaji</th>
+                      <th className="pr-2">Catatan</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {students.map((s) => {
+                      const inp = inputs[s.nis] || {};
+                      const isSaving = savingNis === s.nis;
+                      const siswaEntry = todayJournalMap[s.nis];
+                      return (
+                        <tr key={s.nis}>
+                          <td className="py-3 pr-2 align-top">
+                            <span className="block text-[10px] font-bold tracking-wide text-muted">{s.nis}</span>
+                            <span className="font-bold text-primary">{s.nama}</span>
+                          </td>
+                          <td className="py-3 pr-2 align-top">
+                            <select
+                              value={inp.dzuhur_guru}
+                              onChange={(e) => updateStudent(s.nis, 'dzuhur_guru', e.target.value)}
+                              aria-label={`Status Dzuhur ${s.nama}`}
+                              className="min-h-11 w-28 rounded-xl border border-gold/25 bg-surface-dark px-2 text-sm text-primary"
+                            >
+                              <option value="">--</option>
+                              <option value="tepat">Tepat</option>
+                              <option value="qadha">Qadha</option>
+                              <option value="tidak">Tidak</option>
+                            </select>
+                            {siswaEntry?.dzuhur && !inp.dzuhur_guru ? (
+                              <p className="mt-1 flex items-center gap-1 text-[10px] text-muted">Siswa: {badgeSholat(siswaEntry.dzuhur)}</p>
+                            ) : null}
+                          </td>
+                          <td className="py-3 pr-2 align-top">
+                            <button
+                              type="button"
+                              onClick={() => updateStudent(s.nis, 'dzuhur_locked', !inp.dzuhur_locked)}
+                              aria-label={inp.dzuhur_locked ? 'Buka kunci Dzuhur' : 'Kunci Dzuhur'}
+                              title={inp.dzuhur_locked ? 'Buka kunci Dzuhur' : 'Kunci Dzuhur'}
+                              className={lockButtonClass(!!inp.dzuhur_locked)}
+                            >
+                              {inp.dzuhur_locked ? <Lock aria-hidden="true" className="h-4 w-4" /> : <Unlock aria-hidden="true" className="h-4 w-4" />}
+                            </button>
+                          </td>
+                          <td className="py-3 pr-2 align-top">
+                            <select
+                              value={inp.ashar_guru}
+                              onChange={(e) => updateStudent(s.nis, 'ashar_guru', e.target.value)}
+                              aria-label={`Status Ashar ${s.nama}`}
+                              className="min-h-11 w-28 rounded-xl border border-gold/25 bg-surface-dark px-2 text-sm text-primary"
+                            >
+                              <option value="">--</option>
+                              <option value="tepat">Tepat</option>
+                              <option value="qadha">Qadha</option>
+                              <option value="tidak">Tidak</option>
+                            </select>
+                            {siswaEntry?.ashar && !inp.ashar_guru ? (
+                              <p className="mt-1 flex items-center gap-1 text-[10px] text-muted">Siswa: {badgeSholat(siswaEntry.ashar)}</p>
+                            ) : null}
+                          </td>
+                          <td className="py-3 pr-2 align-top">
+                            <button
+                              type="button"
+                              onClick={() => updateStudent(s.nis, 'ashar_locked', !inp.ashar_locked)}
+                              aria-label={inp.ashar_locked ? 'Buka kunci Ashar' : 'Kunci Ashar'}
+                              title={inp.ashar_locked ? 'Buka kunci Ashar' : 'Kunci Ashar'}
+                              className={lockButtonClass(!!inp.ashar_locked)}
+                            >
+                              {inp.ashar_locked ? <Lock aria-hidden="true" className="h-4 w-4" /> : <Unlock aria-hidden="true" className="h-4 w-4" />}
+                            </button>
+                          </td>
+                          <td className="py-3 pr-2 align-top">
+                            <select
+                              value={inp.ngaji}
+                              onChange={(e) => updateStudent(s.nis, 'ngaji', e.target.value)}
+                              aria-label={`Nilai ngaji ${s.nama}`}
+                              className="min-h-11 w-20 rounded-xl border border-gold/25 bg-surface-dark px-2 text-sm text-primary"
+                            >
+                              <option value="">-</option>
+                              <option value="A">A</option>
+                              <option value="B">B</option>
+                              <option value="C">C</option>
+                              <option value="D">D</option>
+                            </select>
+                          </td>
+                          <td className="py-3 pr-2 align-top">
+                            <input
+                              type="text"
+                              value={inp.catatan_guru}
+                              onChange={(e) => updateStudent(s.nis, 'catatan_guru', e.target.value)}
+                              aria-label={`Catatan ${s.nama}`}
+                              placeholder="Catatan"
+                              className="min-h-11 w-32 rounded-xl border border-gold/25 bg-surface-dark px-2 text-sm text-primary placeholder:text-muted/60"
+                            />
+                          </td>
+                          <td className="py-3 align-top">
+                            <button
+                              type="button"
+                              onClick={() => saveStudent(s.nis)}
+                              disabled={isSaving}
+                              aria-label={`Simpan ${s.nama}`}
+                              title={`Simpan ${s.nama}`}
+                              className="flex h-11 w-11 items-center justify-center rounded-full bg-gold/15 text-gold transition hover:bg-gold/25 disabled:opacity-40"
+                            >
+                              {isSaving ? (
+                                <div className="h-4 w-4 animate-spin rounded-full border-2 border-gold border-t-transparent" />
+                              ) : (
+                                <Save aria-hidden="true" className="h-4 w-4" />
+                              )}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="space-y-3 md:hidden">
+                {students.map((s) => {
+                  const inp = inputs[s.nis] || {};
+                  const isSaving = savingNis === s.nis;
+                  const siswaEntry = todayJournalMap[s.nis];
+                  return (
+                    <article key={s.nis} className="rounded-2xl border border-line bg-surface-dark/40 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="block text-[11px] font-bold tracking-wide text-muted">{s.nis}</span>
+                          <p className="font-bold text-primary">{s.nama}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => saveStudent(s.nis)}
+                          disabled={isSaving}
+                          aria-label={`Simpan ${s.nama}`}
+                          title={`Simpan ${s.nama}`}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold transition hover:bg-gold/25 disabled:opacity-40"
+                        >
+                          {isSaving ? (
+                            <div className="h-4 w-4 animate-spin rounded-full border-2 border-gold border-t-transparent" />
+                          ) : (
+                            <Save aria-hidden="true" className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <div className="min-w-0">
+                          <span className="field-label">Dzuhur</span>
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={inp.dzuhur_guru}
+                              onChange={(e) => updateStudent(s.nis, 'dzuhur_guru', e.target.value)}
+                              aria-label={`Status Dzuhur ${s.nama}`}
+                              className="field min-h-11 min-w-0 flex-1 text-sm"
+                            >
+                              <option value="">--</option>
+                              <option value="tepat">Tepat</option>
+                              <option value="qadha">Qadha</option>
+                              <option value="tidak">Tidak</option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => updateStudent(s.nis, 'dzuhur_locked', !inp.dzuhur_locked)}
+                              aria-label={inp.dzuhur_locked ? 'Buka kunci Dzuhur' : 'Kunci Dzuhur'}
+                              title={inp.dzuhur_locked ? 'Buka kunci Dzuhur' : 'Kunci Dzuhur'}
+                              className={lockButtonClass(!!inp.dzuhur_locked)}
+                            >
+                              {inp.dzuhur_locked ? <Lock aria-hidden="true" className="h-4 w-4" /> : <Unlock aria-hidden="true" className="h-4 w-4" />}
+                            </button>
+                          </div>
                           {siswaEntry?.dzuhur && !inp.dzuhur_guru ? (
-                            <p className="mt-0.5 text-[10px] text-primary/40">Siswa: {badgeSholat(siswaEntry.dzuhur)}</p>
+                            <p className="mt-1 flex items-center gap-1 text-[11px] text-muted">Siswa: {badgeSholat(siswaEntry.dzuhur)}</p>
                           ) : null}
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            onClick={() => updateStudent(s.nis, 'dzuhur_locked', !inp.dzuhur_locked)}
-                            className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${
-                              inp.dzuhur_locked ? 'bg-gold/20 text-gold' : 'bg-black/20 text-primary/40 hover:text-primary/70'
-                            }`}
-                          >
-                            {inp.dzuhur_locked ? <Lock aria-hidden="true" className="h-4 w-4" /> : <Unlock aria-hidden="true" className="h-4 w-4" />}
-                          </button>
-                        </td>
-                        <td>
-                          <select
-                            value={inp.ashar_guru}
-                            onChange={(e) => updateStudent(s.nis, 'ashar_guru', e.target.value)}
-                            className="min-h-10 w-28 rounded-xl border border-gold/25 bg-surface-dark px-2 text-primary"
-                          >
-                            <option value="">--</option>
-                            <option value="tepat">Tepat</option>
-                            <option value="qadha">Qadha</option>
-                            <option value="tidak">Tidak</option>
-                          </select>
+                        </div>
+                        <div className="min-w-0">
+                          <span className="field-label">Ashar</span>
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={inp.ashar_guru}
+                              onChange={(e) => updateStudent(s.nis, 'ashar_guru', e.target.value)}
+                              aria-label={`Status Ashar ${s.nama}`}
+                              className="field min-h-11 min-w-0 flex-1 text-sm"
+                            >
+                              <option value="">--</option>
+                              <option value="tepat">Tepat</option>
+                              <option value="qadha">Qadha</option>
+                              <option value="tidak">Tidak</option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => updateStudent(s.nis, 'ashar_locked', !inp.ashar_locked)}
+                              aria-label={inp.ashar_locked ? 'Buka kunci Ashar' : 'Kunci Ashar'}
+                              title={inp.ashar_locked ? 'Buka kunci Ashar' : 'Kunci Ashar'}
+                              className={lockButtonClass(!!inp.ashar_locked)}
+                            >
+                              {inp.ashar_locked ? <Lock aria-hidden="true" className="h-4 w-4" /> : <Unlock aria-hidden="true" className="h-4 w-4" />}
+                            </button>
+                          </div>
                           {siswaEntry?.ashar && !inp.ashar_guru ? (
-                            <p className="mt-0.5 text-[10px] text-primary/40">Siswa: {badgeSholat(siswaEntry.ashar)}</p>
+                            <p className="mt-1 flex items-center gap-1 text-[11px] text-muted">Siswa: {badgeSholat(siswaEntry.ashar)}</p>
                           ) : null}
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            onClick={() => updateStudent(s.nis, 'ashar_locked', !inp.ashar_locked)}
-                            className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${
-                              inp.ashar_locked ? 'bg-gold/20 text-gold' : 'bg-black/20 text-primary/40 hover:text-primary/70'
-                            }`}
-                          >
-                            {inp.ashar_locked ? <Lock aria-hidden="true" className="h-4 w-4" /> : <Unlock aria-hidden="true" className="h-4 w-4" />}
-                          </button>
-                        </td>
-                        <td>
+                        </div>
+                        <div className="min-w-0">
+                          <span className="field-label">Ngaji</span>
                           <select
                             value={inp.ngaji}
                             onChange={(e) => updateStudent(s.nis, 'ngaji', e.target.value)}
-                            className="min-h-10 w-20 rounded-xl border border-gold/25 bg-surface-dark px-2 text-primary"
+                            aria-label={`Nilai ngaji ${s.nama}`}
+                            className="field min-h-11 text-sm"
                           >
                             <option value="">-</option>
                             <option value="A">A</option>
@@ -797,45 +1038,30 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
                             <option value="C">C</option>
                             <option value="D">D</option>
                           </select>
-                        </td>
-                        <td>
+                        </div>
+                        <div className="min-w-0">
+                          <span className="field-label">Catatan</span>
                           <input
                             type="text"
                             value={inp.catatan_guru}
                             onChange={(e) => updateStudent(s.nis, 'catatan_guru', e.target.value)}
+                            aria-label={`Catatan ${s.nama}`}
                             placeholder="Catatan"
-                            className="min-h-10 w-28 rounded-xl border border-gold/25 bg-surface-dark px-2 text-sm text-primary placeholder:text-primary/30"
+                            className="field min-h-11 text-sm placeholder:text-muted/60"
                           />
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            onClick={() => saveStudent(s.nis)}
-                            disabled={isSaving}
-                            className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold/15 text-gold transition hover:bg-gold/25 disabled:opacity-40"
-                          >
-                            {isSaving ? (
-                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-gold border-t-transparent" />
-                            ) : (
-                              <Save aria-hidden="true" className="h-4 w-4" />
-                            )}
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              {students.length === 0 ? (
-                <p className="py-8 text-center text-sm text-primary/50">Tidak ada siswa di kelas ini</p>
-              ) : null}
-            </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </>
           )}
         </section>
 
-        <section className="grid gap-4">
-          <div className="rounded-3xl border border-gold/35 bg-surface p-4 sm:p-5">
-            <h3 className="text-xl font-bold">Dashboard KPI</h3>
+        <section className="grid content-start gap-4">
+          <div className="card p-4 sm:p-5">
+            <h3 className="text-xl font-bold text-primary">Dashboard KPI</h3>
             <div className="mt-4 grid gap-3 text-sm">
               <InfoRow label="Kelas aktif" value={className} />
               <InfoRow label="Jumlah kelas XI-XII" value={`${classRosters.length} kelas`} />
@@ -850,7 +1076,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
               const data = studentsByClass[className];
               if (data) exportCsv(data);
             }}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/50 bg-gold/10 px-5 font-bold text-gold"
+            className="btn-secondary w-full"
           >
             <Download aria-hidden="true" className="h-5 w-5" />
             Ekspor Laporan
@@ -858,7 +1084,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
           <button
             type="button"
             onClick={() => setKartuKendaliOpen(true)}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/50 bg-gold/10 px-5 font-bold text-gold"
+            className="btn-secondary w-full"
           >
             <FileText aria-hidden="true" className="h-5 w-5" />
             Rekap Kartu Kendali
@@ -866,7 +1092,7 @@ function TeacherPortal({ profile, onClose }: { profile: UserProfile | null; onCl
           <button
             type="button"
             onClick={() => setIsMateriKelolaOpen(true)}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/50 bg-gold/10 px-5 font-bold text-gold"
+            className="btn-secondary w-full"
           >
             <BookOpen aria-hidden="true" className="h-5 w-5" />
             Kelola Materi
@@ -913,12 +1139,12 @@ function RosterPicker({
 
   return (
     <div className="mb-4 grid gap-3 sm:grid-cols-2">
-      <label className="text-sm font-bold text-primary/75">
-        Kelas
+      <label>
+        <span className="field-label">Kelas</span>
         <select
           value={className}
           onChange={(event) => onClassChange(event.target.value)}
-          className="mt-2 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
+          className="field"
         >
           {classRosters.map((classRoster) => (
             <option key={classRoster.className} value={classRoster.className}>
@@ -927,12 +1153,12 @@ function RosterPicker({
           ))}
         </select>
       </label>
-      <label className="text-sm font-bold text-primary/75">
-        Siswa
+      <label>
+        <span className="field-label">Siswa</span>
         <select
           value={studentName}
           onChange={(event) => onStudentChange(event.target.value)}
-          className="mt-2 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
+          className="field"
         >
           {selectedClass.students.map((student) => (
             <option key={student.nis} value={student.nama}>
@@ -947,8 +1173,8 @@ function RosterPicker({
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-3 rounded-2xl border border-primary/10 bg-black/15 px-4 py-3">
-      <span className="text-primary/65">{label}</span>
+    <div className="flex items-start justify-between gap-3 rounded-xl border border-line bg-surface-dark/40 px-4 py-3">
+      <span className="text-muted">{label}</span>
       <span className="max-w-[60%] text-right font-bold text-primary">{value}</span>
     </div>
   );
@@ -959,6 +1185,7 @@ function MateriKelolaList({ onClose, onAdd, onEdit, createdBy }: {
 }) {
   const [materials, setMaterials] = useState<Material[]>([]);
   const [loading, setLoading] = useState(true);
+  void createdBy;
 
   useEffect(() => {
     import('../utils/firestore').then(({ getMaterials }) => {
@@ -967,79 +1194,84 @@ function MateriKelolaList({ onClose, onAdd, onEdit, createdBy }: {
   }, []);
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[150] flex items-end bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6"
-      onClick={onClose}
+    <Modal
+      open
+      onClose={onClose}
+      labelledBy="kelola-materi-title"
+      maxWidth="max-w-3xl"
+      panelClassName="p-5 sm:p-6"
+      closeLabel="Tutup kelola materi"
     >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="mx-auto w-full max-w-3xl overflow-y-auto rounded-[2rem] border border-gold/55 bg-surface-elevated p-5 text-primary shadow-[0_30px_120px_rgba(0,0,0,0.7)] max-h-[92dvh]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4 border-b border-gold/25 pb-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.28em] text-gold">SI-KPI</p>
-            <h2 className="mt-1 text-xl font-extrabold sm:text-2xl">Kelola Materi</h2>
-          </div>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={onAdd}
-              className="flex items-center gap-1.5 rounded-xl bg-gold px-4 py-2 text-xs font-extrabold text-on-gold transition hover:bg-gold-light">
-              + Tambah Baru
-            </button>
-            <button type="button" onClick={onClose} aria-label="Tutup"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-black/20 text-primary transition hover:bg-gold/10">
-              <X aria-hidden="true" className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
+      <div className="border-b border-line pb-4 pr-12">
+        <p className="eyebrow">SI-KPI</p>
+        <h2 id="kelola-materi-title" className="mt-1 text-xl font-extrabold text-primary sm:text-2xl">Kelola Materi</h2>
+        <p className="mt-1 text-sm text-muted">Tambah atau perbarui materi Pusat Materi.</p>
+      </div>
 
-        <div className="mt-4 space-y-2">
-          {loading && (
-            <div className="space-y-3">
-              {[1,2,3].map((i) => (
-                <div key={i} className="h-16 animate-pulse rounded-2xl bg-surface-dark" />
-              ))}
-            </div>
-          )}
-          {!loading && materials.length === 0 && (
-            <p className="py-8 text-center text-sm text-primary/50">
-              Belum ada materi. Klik "Tambah Baru" untuk membuat materi pertama.
-            </p>
-          )}
-          {!loading && materials.map((m) => (
-            <div key={m.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-gold/15 bg-surface p-4 transition hover:border-gold/30"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    m.kategori === 'pembelajaran' ? 'bg-blue-500/20 text-blue-400' : 'bg-emerald-500/20 text-emerald-400'
-                  }`}>
-                    {m.kategori === 'pembelajaran' ? 'Pembelajaran' : 'Amaliyah'}
+      <div className="mt-4">
+        <button type="button" onClick={onAdd} className="btn-primary w-full sm:w-auto">
+          <Plus aria-hidden="true" className="h-4 w-4" />
+          Tambah Baru
+        </button>
+      </div>
+
+      <div className="mt-4 space-y-2">
+        {loading && (
+          <div className="space-y-3" role="status" aria-label="Memuat materi">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-20 animate-pulse rounded-2xl bg-surface-dark" />
+            ))}
+          </div>
+        )}
+        {!loading && materials.length === 0 && (
+          <EmptyState
+            icon={BookOpen}
+            title="Belum ada materi"
+            description='Klik "Tambah Baru" untuk membuat materi pertama.'
+            action={
+              <button type="button" onClick={onAdd} className="btn-secondary">
+                <Plus aria-hidden="true" className="h-4 w-4" />
+                Tambah Baru
+              </button>
+            }
+          />
+        )}
+        {!loading && materials.map((m) => (
+          <div
+            key={m.id}
+            className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 transition hover:border-gold/40"
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                  m.kategori === 'pembelajaran'
+                    ? 'border-gold/25 bg-gold/10 text-gold'
+                    : 'border-info/25 bg-info/10 text-info'
+                }`}>
+                  {m.kategori === 'pembelajaran' ? 'Pembelajaran' : 'Amaliyah'}
+                </span>
+                {m.featured && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <Star aria-hidden="true" className="h-3 w-3 fill-current" />
+                    Unggulan
                   </span>
-                  {m.featured && (
-                    <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-bold text-gold">★ Unggulan</span>
-                  )}
-                </div>
-                <p className="mt-1 truncate font-bold">{m.judul}</p>
-                <p className="text-xs text-primary/50">{m.subKategori}</p>
+                )}
               </div>
-              <div className="flex shrink-0 gap-1">
-                <button type="button" onClick={() => onEdit(m)}
-                  className="flex min-h-10 items-center gap-1 rounded-xl border border-gold/30 px-3 text-xs font-bold text-gold transition hover:bg-gold/10">
-                  Edit
-                </button>
-              </div>
+              <p className="mt-1 truncate font-bold text-primary">{m.judul}</p>
+              <p className="text-xs text-muted">{m.subKategori}</p>
             </div>
-          ))}
-        </div>
-      </motion.div>
-    </motion.div>
+            <button
+              type="button"
+              onClick={() => onEdit(m)}
+              className="btn-secondary shrink-0 px-4"
+            >
+              <Pencil aria-hidden="true" className="h-4 w-4" />
+              Edit
+            </button>
+          </div>
+        ))}
+      </div>
+    </Modal>
   );
 }
 
@@ -1096,142 +1328,169 @@ function KelolaMateriDialog({ onClose, createdBy, editMaterial: existing }: { on
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[150] flex items-end bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6"
-      onClick={onClose}
+    <Modal
+      open
+      onClose={onClose}
+      labelledBy="kelola-form-title"
+      maxWidth="max-w-2xl"
+      panelClassName="p-5 sm:p-6"
+      closeLabel="Tutup form materi"
     >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="mx-auto w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-gold/55 bg-surface-elevated p-5 text-primary shadow-[0_30px_120px_rgba(0,0,0,0.7)] max-h-[92dvh]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4 border-b border-gold/25 pb-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.28em] text-gold">SI-KPI</p>
-            <h2 className="mt-1 text-xl font-extrabold sm:text-2xl">{isEdit ? 'Edit Materi' : 'Tambah Materi Baru'}</h2>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Tutup" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-black/20 text-primary transition hover:bg-gold/10">
-            <X aria-hidden="true" className="h-5 w-5" />
-          </button>
+      <div className="border-b border-line pb-4 pr-12">
+        <p className="eyebrow">SI-KPI</p>
+        <h2 id="kelola-form-title" className="mt-1 text-xl font-extrabold text-primary sm:text-2xl">
+          {isEdit ? 'Edit Materi' : 'Tambah Materi Baru'}
+        </h2>
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <div>
+          <label htmlFor="kelola-judul" className="field-label">Judul Materi *</label>
+          <input
+            id="kelola-judul"
+            type="text"
+            value={judul}
+            onChange={(e) => setJudul(e.target.value)}
+            required
+            className="field"
+            placeholder="Contoh: Fiqih Sholat Berjamaah"
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="text-sm font-bold text-primary/75">Judul Materi *</label>
+            <label htmlFor="kelola-kategori" className="field-label">Kategori</label>
+            <select
+              id="kelola-kategori"
+              value={kategori}
+              onChange={(e) => setKategori(e.target.value as 'pembelajaran' | 'amaliyah')}
+              className="field"
+            >
+              <option value="pembelajaran">Pembelajaran</option>
+              <option value="amaliyah">Amaliyah</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="kelola-sub-kategori" className="field-label">Sub Kategori</label>
+            <select
+              id="kelola-sub-kategori"
+              value={subKategori}
+              onChange={(e) => setSubKategori(e.target.value)}
+              className="field"
+            >
+              <option value="">Pilih sub kategori...</option>
+              {SUB_KATEGORI_LIST.map((sk) => (
+                <option key={sk} value={sk}>{sk}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="kelola-konten" className="field-label">Konten Materi *</label>
+          <textarea
+            id="kelola-konten"
+            value={konten}
+            onChange={(e) => setKonten(e.target.value)}
+            required
+            rows={6}
+            className="field min-h-[9rem]"
+            placeholder="Tulis isi materi di sini..."
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="kelola-file-url" className="field-label">URL Lampiran (PDF/Gambar)</label>
             <input
-              type="text" value={judul} onChange={(e) => setJudul(e.target.value)}
-              required
-              className="mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
-              placeholder="Contoh: Fiqih Sholat Berjamaah"
+              id="kelola-file-url"
+              type="url"
+              value={fileURL}
+              onChange={(e) => setFileURL(e.target.value)}
+              className="field"
+              placeholder="https://..."
             />
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="text-sm font-bold text-primary/75">Kategori</label>
-              <select value={kategori} onChange={(e) => setKategori(e.target.value as any)}
-                className="mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary">
-                <option value="pembelajaran">📖 Pembelajaran</option>
-                <option value="amaliyah">🕌 Amaliyah</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-sm font-bold text-primary/75">Sub Kategori</label>
-              <select value={subKategori} onChange={(e) => setSubKategori(e.target.value)}
-                className="mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary">
-                <option value="">Pilih sub kategori...</option>
-                {SUB_KATEGORI_LIST.map((sk) => (
-                  <option key={sk} value={sk}>{sk}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
           <div>
-            <label className="text-sm font-bold text-primary/75">Konten Materi *</label>
-            <textarea
-              value={konten} onChange={(e) => setKonten(e.target.value)}
-              required rows={6}
-              className="mt-1 min-h-[8rem] w-full rounded-xl border border-gold/25 bg-surface-dark px-3 py-2 text-primary"
-              placeholder="Tulis isi materi di sini..."
+            <label htmlFor="kelola-file-name" className="field-label">Nama File</label>
+            <input
+              id="kelola-file-name"
+              type="text"
+              value={fileName}
+              onChange={(e) => setFileName(e.target.value)}
+              className="field"
+              placeholder="Contoh: Modul Fiqih.pdf"
             />
           </div>
+        </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="text-sm font-bold text-primary/75">URL Lampiran (PDF/Gambar)</label>
-              <input type="url" value={fileURL} onChange={(e) => setFileURL(e.target.value)}
-                className="mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
-                placeholder="https://..." />
-            </div>
-            <div>
-              <label className="text-sm font-bold text-primary/75">Nama File</label>
-              <input type="text" value={fileName} onChange={(e) => setFileName(e.target.value)}
-                className="mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
-                placeholder="Contoh: Modul Fiqih.pdf" />
-            </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="kelola-image-url" className="field-label">URL Gambar Sampul</label>
+            <input
+              id="kelola-image-url"
+              type="url"
+              value={imageURL}
+              onChange={(e) => setImageURL(e.target.value)}
+              className="field"
+              placeholder="https://..."
+            />
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="text-sm font-bold text-primary/75">URL Gambar Sampul</label>
-              <input type="url" value={imageURL} onChange={(e) => setImageURL(e.target.value)}
-                className="mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-surface-dark px-3 text-primary"
-                placeholder="https://..." />
-            </div>
-            <div className="flex items-end pb-2">
-              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-gold/25 bg-surface-dark p-3 transition hover:bg-gold/10">
-                <input
-                  type="checkbox" checked={featured}
-                  onChange={(e) => setFeatured(e.target.checked)}
-                  className="h-4 w-4 accent-gold"
-                />
-                <span className="text-sm font-bold text-primary/75">★ Jadikan Unggulan</span>
-              </label>
-            </div>
+          <div className="flex items-end">
+            <CheckCard
+              label="Jadikan Unggulan"
+              checked={featured}
+              onChange={setFeatured}
+              className="w-full"
+            />
           </div>
+        </div>
 
-          <div className="flex items-center justify-between gap-3 pt-2">
-            <div className="flex items-center gap-3">
-              <button type="submit" disabled={saving || !judul || !konten}
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold px-6 font-extrabold text-on-gold transition hover:bg-gold-light disabled:opacity-50">
-                {saving ? 'Menyimpan...' : saved ? 'Tersimpan ✓' : isEdit ? 'Simpan Perubahan' : 'Simpan Materi'}
-              </button>
-              <button type="button" onClick={onClose}
-                className="min-h-12 rounded-xl border border-gold/40 px-6 font-bold text-gold transition hover:bg-gold/10">
-                Batal
-              </button>
-            </div>
-            {isEdit && (
-              <div>
-                {confirmDelete ? (
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-red-400">Yakin hapus?</span>
-                    <button type="button" onClick={handleDelete} disabled={saving}
-                      className="min-h-10 rounded-xl bg-red-500/20 px-4 text-sm font-bold text-red-400 transition hover:bg-red-500/30">
-                      {saving ? '...' : 'Ya, Hapus'}
-                    </button>
-                    <button type="button" onClick={() => setConfirmDelete(false)}
-                      className="min-h-10 rounded-xl border border-gold/30 px-3 text-sm font-bold text-primary/70 transition hover:bg-gold/10">
-                      Batal
-                    </button>
-                  </div>
-                ) : (
-                  <button type="button" onClick={() => setConfirmDelete(true)}
-                    className="min-h-12 rounded-xl border border-red-500/30 px-4 text-sm font-bold text-red-400 transition hover:bg-red-500/10">
-                    Hapus Materi
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={saving || !judul || !konten}
+              className="btn-primary"
+            >
+              {saving ? (
+                'Menyimpan...'
+              ) : saved ? (
+                <>
+                  <Check aria-hidden="true" className="h-4 w-4" />
+                  Tersimpan
+                </>
+              ) : isEdit ? (
+                'Simpan Perubahan'
+              ) : (
+                'Simpan Materi'
+              )}
+            </button>
+            <button type="button" onClick={onClose} className="btn-secondary">
+              Batal
+            </button>
+          </div>
+          {isEdit && (
+            <div>
+              {confirmDelete ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-error">Yakin hapus?</span>
+                  <button type="button" onClick={handleDelete} disabled={saving} className="btn-danger">
+                    {saving ? '...' : 'Ya, Hapus'}
                   </button>
-                )}
-              </div>
-            )}
-          </div>
-        </form>
-      </motion.div>
-    </motion.div>
+                  <button type="button" onClick={() => setConfirmDelete(false)} className="btn-secondary">
+                    Batal
+                  </button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirmDelete(true)} className="btn-danger">
+                  Hapus Materi
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </form>
+    </Modal>
   );
 }

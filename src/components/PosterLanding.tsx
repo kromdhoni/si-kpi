@@ -5,26 +5,26 @@ import {
   CheckCircle2,
   Compass,
   Landmark,
-  Menu,
+  LayoutDashboard,
+  LogIn,
   Phone,
   ShieldCheck,
   UsersRound,
-  X,
-  LayoutDashboard,
 } from 'lucide-react';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { features } from '../data/features';
+import { portals, type PortalKey } from '../data/portals';
 import { useAuth } from '../context/AuthContext';
-import { LoginPortalButton } from './LoginPortalButton';
+import { SiteHeader } from './SiteHeader';
+import { HeroPreview } from './HeroPreview';
+import { ContactDialog } from './ContactDialog';
 import { LoginDialog } from './LoginDialog';
-import type { PortalKey } from '../data/portals';
 import { MuslimUtilitiesDialog } from './MuslimUtilitiesDialog';
 import { PortalWorkspace } from './PortalWorkspace';
 import { DashboardDialog } from './DashboardDialog';
 import { MateriPage } from './MateriPage';
-
-const navItems = ['Beranda', 'Materi', 'Kontak'];
+import { SectionHeading } from './ui/SectionHeading';
 
 const principles = [
   {
@@ -49,11 +49,12 @@ const principles = [
   },
 ];
 
-const contacts = [
-  { name: 'Pak Siamin', role: 'Guru Agama', phone: '0815 5336 3060' },
-  { name: 'Bu Diyah', role: 'Guru Agama', phone: '0857 3323 0609' },
-  { name: 'Pak Kholikun', role: 'Guru Agama', phone: '0888 3607 850' },
-];
+const featureActionMap: Record<string, PortalKey | 'utilities'> = {
+  'Jurnal Sholat Harian': 'siswa',
+  'Verifikasi Orang Tua': 'orang-tua',
+  'Input Guru/Admin': 'guru-admin',
+  'Muslim Utilities': 'utilities',
+};
 
 export function PosterLanding() {
   const { profile } = useAuth();
@@ -63,264 +64,153 @@ export function PosterLanding() {
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isMateriOpen, setIsMateriOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  function handleSelectPortal(portal: PortalKey) {
+    setLoginRole(portal);
+  }
 
   return (
-    <main className="min-h-screen overflow-hidden bg-surface-hero px-3 py-4 text-primary sm:px-5 md:px-8 md:py-8">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(222,219,200,0.12),transparent_22rem),radial-gradient(circle_at_12%_80%,rgba(14,91,58,0.45),transparent_28rem)]" />
-      <div className="bg-noise pointer-events-none fixed inset-0 opacity-[0.12]" />
+    <div className="min-h-screen overflow-x-hidden bg-body-bg text-primary">
+      <a
+        href="#beranda"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-ink"
+      >
+        Lewati ke konten
+      </a>
 
-      <div className="relative mx-auto max-w-7xl rounded-[2rem] border border-gold/60 bg-surface-elevated p-4 shadow-[0_30px_120px_rgba(0,0,0,0.55)] sm:p-6 md:rounded-[2.5rem]">
-        <div className="absolute inset-0 rounded-[inherit] bg-[linear-gradient(135deg,rgba(222,219,200,0.08),transparent_28%,rgba(0,0,0,0.28))]" />
+      <SiteHeader
+        onOpenMateri={() => setIsMateriOpen(true)}
+        onOpenContact={() => setIsContactOpen(true)}
+        onOpenUtilities={() => setIsUtilitiesOpen(true)}
+        onOpenDashboard={() => setIsDashboardOpen(true)}
+        onSelectPortal={handleSelectPortal}
+      />
 
-        <div className="relative z-10">
-          <header className="flex flex-wrap items-center justify-between gap-1 px-0 pb-3 sm:flex-nowrap sm:px-1 sm:pb-5">
-            <div className="flex shrink items-center gap-1 sm:gap-3 min-w-0">
-              <a href="#beranda" className="flex shrink-0 items-center gap-1.5 sm:gap-2.5" onClick={() => setMobileMenuOpen(false)}>
-                <img
-                  src="/school-logo.png"
-                  alt="Logo SMK YPM 14 Sumobito"
-                  className="h-8 w-8 rounded-full object-contain sm:h-12 sm:w-12"
-                  loading="eager"
-                />
-                <span className="leading-none">
-                  <span className="hidden text-[10px] font-extrabold uppercase tracking-[0.02em] text-primary sm:block sm:text-lg">
-                    SMK YPM 14
-                  </span>
-                  <span className="hidden text-[10px] font-extrabold uppercase tracking-[0.02em] text-primary sm:block sm:text-lg">
-                    Sumobito
-                  </span>
+      <main>
+        {/* Hero */}
+        <section id="beranda" className="relative isolate overflow-hidden border-b border-line bg-hero">
+          <img
+            src="/school-front.jpeg"
+            alt=""
+            className="absolute inset-0 -z-20 h-full w-full object-cover opacity-45 saturate-75"
+            loading="eager"
+          />
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(4,21,15,0.96)_0%,rgba(4,21,15,0.88)_45%,rgba(4,21,15,0.64)_100%)]" />
+          <div className="noise-overlay pointer-events-none absolute inset-0 -z-10 opacity-30" />
+
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12 lg:px-8 lg:pb-20 lg:pt-20">
+            <div>
+              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-gold/30 bg-ink/50 px-4 py-2 text-sm font-bold text-gold">
+                <span className="font-arabic-amiri text-lg leading-none" lang="ar" dir="rtl">
+                  القرآن
                 </span>
-              </a>
-
-              {/* Desktop nav */}
-              <nav
-                aria-label="Navigasi utama"
-                className="hidden gap-0 text-center text-[11px] font-bold text-primary/80 sm:flex sm:gap-2 sm:text-xs"
-              >
-                {navItems.map((item) =>
-                  item === 'Kontak' ? (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setIsContactOpen(true)}
-                      className="relative flex shrink-0 items-center justify-center whitespace-nowrap px-1 transition hover:text-primary sm:px-2"
-                    >
-                      {item}
-                    </button>
-                  ) : item === 'Materi' ? (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setIsMateriOpen(true)}
-                      className="relative flex shrink-0 items-center justify-center whitespace-nowrap px-1 text-gold transition hover:text-gold-light sm:px-2"
-                    >
-                      {item}
-                      <span className="absolute -bottom-0.5 left-1/2 h-px w-6 -translate-x-1/2 bg-gold" />
-                    </button>
-                  ) : (
-                    <a
-                      key={item}
-                      href="#beranda"
-                      className="relative flex shrink-0 items-center justify-center whitespace-nowrap px-1 transition hover:text-primary sm:px-2"
-                    >
-                      {item}
-                      <span className="absolute -bottom-0.5 left-1/2 h-px w-6 -translate-x-1/2 bg-gold" />
-                    </a>
-                  ),
-                )}
-              </nav>
-            </div>
-
-            {/* Mobile hamburger */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
-              className="flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gold/30 bg-surface-dark sm:hidden"
-            >
-              {mobileMenuOpen ? (
-                <X aria-hidden="true" className="h-5 w-5 text-gold" />
-              ) : (
-                <Menu aria-hidden="true" className="h-5 w-5 text-gold" />
-              )}
-            </button>
-
-            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
-              <button
-                type="button"
-                onClick={() => setIsUtilitiesOpen(true)}
-                className="flex min-h-11 items-center gap-0.5 rounded-full bg-gradient-to-b from-gold-bright to-gold px-2 py-1 text-[10px] font-bold text-on-gold shadow-[0_4px_16px_rgba(200,169,91,0.3)] transition hover:scale-[1.02] sm:min-h-11 sm:gap-1.5 sm:px-4 sm:text-xs"
-              >
-                <Compass aria-hidden="true" className="h-2.5 w-2.5 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">Muslim Utilities</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsDashboardOpen(true)}
-                className="flex min-h-11 items-center gap-0.5 rounded-full border border-gold/50 px-2 py-1 text-[10px] font-bold text-gold transition hover:bg-gold/10 sm:min-h-11 sm:gap-1.5 sm:px-4 sm:text-xs"
-              >
-                <LayoutDashboard aria-hidden="true" className="h-2.5 w-2.5 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">Dashboard</span>
-              </button>
-              <LoginPortalButton onSelectPortal={setLoginRole} />
-            </div>
-          </header>
-
-          {/* Mobile dropdown menu */}
-          <AnimatePresence>
-            {mobileMenuOpen && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="overflow-hidden sm:hidden"
-              >
-                <div className="mb-4 flex flex-col gap-1 rounded-2xl border border-gold/20 bg-surface-dark/80 p-2 backdrop-blur-sm">
-                  <a
-                    href="#beranda"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="rounded-xl px-4 py-3 text-sm font-bold text-primary transition hover:bg-gold/10"
-                  >
-                    Beranda
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => { setIsMateriOpen(true); setMobileMenuOpen(false); }}
-                    className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-gold transition hover:bg-gold/10"
-                  >
-                    <BookOpen aria-hidden="true" className="h-4 w-4" />
-                    Materi
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { setIsContactOpen(true); setMobileMenuOpen(false); }}
-                    className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-primary transition hover:bg-gold/10"
-                  >
-                    <Phone aria-hidden="true" className="h-4 w-4" />
-                    Kontak
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <section
-            id="beranda"
-            className="relative overflow-hidden rounded-[1.75rem] border border-gold/70 bg-surface-hero md:rounded-[2rem]"
-          >
-            <img
-              src="/school-front.jpeg"
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover opacity-55 mix-blend-luminosity saturate-75"
-              loading="eager"
-            />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(222,219,200,0.12),transparent_18rem),linear-gradient(90deg,rgba(0,19,15,0.8),rgba(0,39,31,0.58),rgba(0,19,15,0.82))]" />
-            <div className="noise-overlay pointer-events-none absolute inset-0 opacity-[0.45] mix-blend-overlay" />
-
-            <div className="relative mx-auto flex min-h-[38rem] max-w-5xl flex-col items-center justify-center px-5 py-16 text-center sm:px-8 md:min-h-[42rem]">
-              <div className="mb-4 text-gold">
-                <Landmark aria-hidden="true" className="mx-auto h-12 w-12" />
+                <span aria-hidden="true" className="h-3.5 w-px bg-gold/40" />
+                <span>QS. Adz-Dzariyat: 56</span>
               </div>
-              <p className="font-serif text-3xl italic text-gold sm:text-4xl">القرآن</p>
-              <p className="mt-2 text-xs font-bold text-primary/80 sm:text-sm">
-                QS. Adz-Dzariyat: 56
-              </p>
 
-              <h1 className="mt-8 font-display text-[17vw] font-black leading-none tracking-[-0.04em] text-primary drop-shadow-[0_8px_24px_rgba(0,0,0,0.45)] sm:text-[7.5rem] md:text-[9.5rem] lg:text-[11.5rem]">
+              <h1 className="mt-5 font-display text-[clamp(3rem,9vw,6.25rem)] font-black leading-[0.95] tracking-[-0.04em] text-primary drop-shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
                 SI-KPI
               </h1>
-              <p className="mt-4 text-2xl font-bold text-gold sm:text-4xl">
+              <p className="mt-3 text-xl font-bold text-gold sm:text-2xl lg:text-3xl">
                 Mutaba&apos;ah Digital SMK YPM 14 Sumobito
               </p>
-              <div className="my-5 flex w-full max-w-md items-center gap-3 text-gold">
-                <span className="h-px flex-1 bg-gold/55" />
-                <span className="h-2 w-2 rotate-45 border border-gold" />
-                <span className="h-px flex-1 bg-gold/55" />
-              </div>
-              <p className="max-w-2xl text-base leading-relaxed text-primary/90 sm:text-lg">
+              <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-primary/85 sm:text-base lg:text-lg">
                 Sistem Informasi Kecakapan Penetapan Ibadah untuk mendukung visi sekolah
                 yang religius, terampil, dan berkarakter.
               </p>
 
-              <a
-                href="#fitur"
-                className="mt-8 inline-flex min-h-14 items-center gap-3 rounded-xl bg-gradient-to-b from-gold-bright to-gold px-7 text-lg font-extrabold text-on-gold shadow-[0_16px_40px_rgba(0,0,0,0.35)] transition hover:scale-[1.02]"
-              >
-                <Landmark aria-hidden="true" className="h-6 w-6" />
-                Mulai Pantau Ibadah
-              </a>
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                <a href="#fitur" className="btn-primary min-h-12 px-6 text-base">
+                  <Landmark aria-hidden="true" className="h-5 w-5" />
+                  Mulai Pantau Ibadah
+                </a>
+                <a href="#portal" className="btn-secondary min-h-12 px-6 text-base">
+                  <LogIn aria-hidden="true" className="h-5 w-5" />
+                  Masuk Portal
+                </a>
+              </div>
             </div>
-          </section>
 
-          <section
-            id="tentang"
-            className="mt-6 rounded-[1.75rem] border border-gold/55 bg-surface px-5 py-9 text-center shadow-inner md:rounded-[2rem] md:px-10"
-          >
-            <p className="text-xs font-bold uppercase tracking-[0.32em] text-gold">
-              Tentang SI-KPI
-            </p>
-            <h2 className="mx-auto mt-5 max-w-4xl text-balance text-3xl font-bold leading-tight text-primary sm:text-4xl md:text-5xl">
-              Terwujudnya Sekolah yang Religius,
-              <span className="block font-serif italic text-gold">
-                Terampil, dan Berkarakter.
-              </span>
-            </h2>
-            <p className="mx-auto mt-5 max-w-4xl text-sm leading-relaxed text-primary/85 sm:text-base">
-              SI-KPI membantu membiasakan sholat berjamaah, sholat dhuha, istighosah,
-              pembacaan Asmaul Husna, dan membaca Al-Quran dalam satu sistem pemantauan
-              yang terstruktur, transparan, dan berkelanjutan.
-            </p>
+            <HeroPreview />
+          </div>
+        </section>
 
-            <div className="mt-9 grid gap-6 md:grid-cols-4 md:gap-0">
-              {principles.map(({ title, text, icon: Icon }, index) => (
-                <div
-                  key={title}
-                  className={`px-4 ${index > 0 ? 'md:border-l md:border-gold/35' : ''}`}
-                >
-                  <Icon aria-hidden="true" className="mx-auto h-10 w-10 text-gold" />
+        {/* Portal Cepat */}
+        <section id="portal" className="border-b border-line bg-body-bg">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-20 lg:px-8">
+            <SectionHeading
+              eyebrow="Portal Cepat"
+              title="Masuk sesuai"
+              accent="peran Anda."
+              description="Satu pintu untuk siswa, orang tua, dan guru/admin SMK YPM 14 Sumobito."
+            />
+            <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-6">
+              {portals.map(({ key, label, description, icon: Icon }) => (
+                <article key={key} className="card card-hover flex flex-col p-5 md:p-6">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-gold/25 bg-gold/10 text-gold">
+                    <Icon aria-hidden="true" className="h-6 w-6" />
+                  </span>
+                  <h3 className="mt-4 text-lg font-bold text-primary">{label}</h3>
+                  <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">{description}</p>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectPortal(key)}
+                    className="btn-secondary mt-5 w-full"
+                  >
+                    Masuk
+                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Tentang */}
+        <section id="tentang" className="border-b border-line bg-surface-dark/60">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-20 lg:px-8">
+            <SectionHeading
+              eyebrow="Tentang SI-KPI"
+              title="Terwujudnya Sekolah yang Religius,"
+              accent="Terampil, dan Berkarakter."
+              description="SI-KPI membantu membiasakan sholat berjamaah, sholat dhuha, istighosah, pembacaan Asmaul Husna, dan membaca Al-Quran dalam satu sistem pemantauan yang terstruktur, transparan, dan berkelanjutan."
+            />
+
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {principles.map(({ title, text, icon: Icon }) => (
+                <div key={title} className="card p-4 text-center sm:p-5">
+                  <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-gold/10 text-gold">
+                    <Icon aria-hidden="true" className="h-5 w-5" />
+                  </span>
                   <h3 className="mt-3 text-base font-bold text-primary">{title}</h3>
-                  <p className="mx-auto mt-1 max-w-48 text-sm leading-snug text-primary/75">{text}</p>
+                  <p className="mt-1.5 text-[13px] leading-snug text-muted sm:text-sm">{text}</p>
                 </div>
               ))}
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section id="fitur" className="px-1 py-8 text-center sm:px-2">
-            <div className="mx-auto mb-4 flex max-w-xl items-center gap-4 text-gold">
-              <span className="h-px flex-1 bg-gold/35" />
-              <p className="text-xs font-bold uppercase tracking-[0.32em]">Fitur Utama</p>
-              <span className="h-px flex-1 bg-gold/35" />
-            </div>
-            <h2 className="text-balance text-2xl font-bold leading-tight text-primary sm:text-4xl">
-              Fitur untuk Membina Amaliyah Harian dan Karakter Siswa
-            </h2>
+        {/* Fitur */}
+        <section id="fitur" className="border-b border-line bg-body-bg">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-20 lg:px-8">
+            <SectionHeading
+              eyebrow="Fitur Utama"
+              title="Fitur untuk Membina Amaliyah Harian dan Karakter Siswa"
+            />
 
-            <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
               {features.map(({ title, description, items, icon: Icon }) => {
-                const portalMap: Record<string, PortalKey | 'utilities'> = {
-                  'Jurnal Sholat Harian': 'siswa',
-                  'Verifikasi Orang Tua': 'orang-tua',
-                  'Input Guru/Admin': 'guru-admin',
-                  'Muslim Utilities': 'utilities',
-                };
-                const action = portalMap[title];
-
+                const action = featureActionMap[title];
                 return (
-                  <article
-                    key={title}
-                    className="rounded-2xl border border-gold/55 bg-surface p-5 text-left shadow-[0_18px_50px_rgba(0,0,0,0.22)]"
-                  >
-                    <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-gold/70 bg-gold/10 text-gold">
-                      <Icon aria-hidden="true" className="h-11 w-11" />
-                    </div>
-                    <h3 className="mt-5 text-center text-xl font-bold text-primary">{title}</h3>
-                    <p className="mt-3 text-center text-sm leading-relaxed text-primary/78">
-                      {description}
-                    </p>
-                    <ul className="mt-5 space-y-2">
+                  <article key={title} className="card card-hover flex flex-col p-5 md:p-6">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-gold/25 bg-gold/10 text-gold">
+                      <Icon aria-hidden="true" className="h-6 w-6" />
+                    </span>
+                    <h3 className="mt-4 text-lg font-bold text-primary">{title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
+                    <ul className="mt-4 space-y-2">
                       {items.map((item) => (
-                        <li key={item} className="flex gap-2 text-sm text-primary/82">
+                        <li key={item} className="flex gap-2 text-sm text-primary/90">
                           <CheckCircle2
                             aria-hidden="true"
                             className="mt-0.5 h-4 w-4 shrink-0 text-success"
@@ -335,38 +225,180 @@ export function PosterLanding() {
                         if (action === 'utilities') {
                           setIsUtilitiesOpen(true);
                         } else if (action) {
-                          setActivePortal(action);
+                          handleSelectPortal(action);
                         }
                       }}
-                      className="mt-5 inline-flex min-h-11 items-center gap-3 rounded-lg border border-gold/70 px-4 text-sm font-bold text-gold transition hover:bg-gold/10"
+                      className="btn-secondary mt-6 w-full"
                     >
-                      {action === 'utilities' ? 'Buka Fitur' : action ? 'Masuk Portal' : 'Selengkapnya'}
+                      {action === 'utilities' ? 'Buka Fitur' : 'Masuk Portal'}
                       <ArrowRight aria-hidden="true" className="h-4 w-4" />
                     </button>
                   </article>
                 );
               })}
             </div>
-          </section>
+          </div>
+        </section>
 
-          <footer
-            id="roadmap"
-            className="flex flex-col gap-4 rounded-2xl border border-gold/60 bg-surface px-5 py-4 text-sm text-primary/85 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <span className="inline-flex items-center gap-3">
-              <BookOpen aria-hidden="true" className="h-7 w-7 text-gold" />
+        {/* Quote band */}
+        <section
+          aria-label="Pesan sekolah"
+          className="border-b border-gold/25 bg-gradient-to-r from-surface-dark via-surface to-surface-dark"
+        >
+          <div className="mx-auto flex max-w-4xl flex-col items-center gap-4 px-4 py-10 text-center sm:px-6 md:py-12">
+            <BookOpen aria-hidden="true" className="h-7 w-7 text-gold" />
+            <p className="text-balance font-serif text-2xl italic leading-snug text-primary sm:text-3xl">
               Menjadi generasi yang dekat dengan Allah, disiplin beribadah, dan unggul dalam berkarya.
-            </span>
-            <span className="font-bold uppercase tracking-[0.08em] text-gold">
+            </p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
               SMK YPM 14 Sumobito
-            </span>
-          </footer>
+            </p>
+          </div>
+        </section>
+      </main>
 
+      {/* Footer */}
+      <footer className="bg-ink">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="grid gap-8 md:grid-cols-[1.2fr_0.8fr_1fr] md:gap-10">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/school-logo.png"
+                  alt="Logo SMK YPM 14 Sumobito"
+                  className="h-11 w-11 rounded-full object-contain"
+                  loading="lazy"
+                />
+                <div className="leading-tight">
+                  <p className="text-sm font-extrabold uppercase tracking-[0.04em] text-primary">
+                    SMK YPM 14
+                  </p>
+                  <p className="text-sm font-bold uppercase tracking-[0.04em] text-gold">Sumobito</p>
+                </div>
+              </div>
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
+                SI-KPI — Mutaba&apos;ah Digital SMK YPM 14 Sumobito. Membiasakan sholat berjamaah,
+                sholat dhuha, istighosah, pembacaan Asmaul Husna, dan membaca Al-Quran.
+              </p>
+            </div>
+
+            <div>
+              <p className="eyebrow">Navigasi</p>
+              <ul className="mt-3 space-y-1">
+                <li>
+                  <a href="#beranda" className="inline-flex min-h-11 items-center text-sm font-bold text-muted transition hover:text-primary">
+                    Beranda
+                  </a>
+                </li>
+                <li>
+                  <a href="#tentang" className="inline-flex min-h-11 items-center text-sm font-bold text-muted transition hover:text-primary">
+                    Tentang
+                  </a>
+                </li>
+                <li>
+                  <a href="#fitur" className="inline-flex min-h-11 items-center text-sm font-bold text-muted transition hover:text-primary">
+                    Fitur
+                  </a>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setIsMateriOpen(true)}
+                    className="inline-flex min-h-11 items-center text-sm font-bold text-muted transition hover:text-primary"
+                  >
+                    Materi
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setIsContactOpen(true)}
+                    className="inline-flex min-h-11 items-center text-sm font-bold text-muted transition hover:text-primary"
+                  >
+                    Kontak
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="eyebrow">Layanan &amp; Kontak</p>
+              <ul className="mt-3 space-y-1">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectPortal('siswa')}
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-muted transition hover:text-primary"
+                  >
+                    <UsersRound aria-hidden="true" className="h-4 w-4 text-gold" />
+                    Portal Siswa
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectPortal('orang-tua')}
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-muted transition hover:text-primary"
+                  >
+                    <UsersRound aria-hidden="true" className="h-4 w-4 text-gold" />
+                    Portal Orang Tua
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectPortal('guru-admin')}
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-muted transition hover:text-primary"
+                  >
+                    <ShieldCheck aria-hidden="true" className="h-4 w-4 text-gold" />
+                    Portal Guru/Admin
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setIsUtilitiesOpen(true)}
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-muted transition hover:text-primary"
+                  >
+                    <Compass aria-hidden="true" className="h-4 w-4 text-gold" />
+                    Muslim Utilities
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setIsDashboardOpen(true)}
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-muted transition hover:text-primary"
+                  >
+                    <LayoutDashboard aria-hidden="true" className="h-4 w-4 text-gold" />
+                    Dashboard
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setIsContactOpen(true)}
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-muted transition hover:text-primary"
+                  >
+                    <Phone aria-hidden="true" className="h-4 w-4 text-gold" />
+                    Kontak Guru Agama
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+            <p>© 2026 SI-KPI · SMK YPM 14 Sumobito</p>
+            <p>Mutaba&apos;ah Digital · QS. Adz-Dzariyat: 56</p>
+          </div>
         </div>
-      </div>
+      </footer>
+
       <PortalWorkspace activePortal={activePortal} profile={profile} onClose={() => setActivePortal(null)} />
       <MuslimUtilitiesDialog isOpen={isUtilitiesOpen} onClose={() => setIsUtilitiesOpen(false)} />
       <DashboardDialog isOpen={isDashboardOpen} onClose={() => setIsDashboardOpen(false)} />
+      <ContactDialog open={isContactOpen} onClose={() => setIsContactOpen(false)} />
       {loginRole ? (
         <LoginDialog
           role={loginRole}
@@ -398,70 +430,6 @@ export function PosterLanding() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <AnimatePresence>
-        {isContactOpen && (
-          <motion.div
-            key="contact-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="contact-popup-title"
-            className="fixed inset-0 z-[120] flex items-end bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6"
-            onClick={() => setIsContactOpen(false)}
-          >
-            <motion.div
-              key="contact-content"
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="mx-auto w-full max-w-md overflow-hidden rounded-[2rem] border border-gold/55 bg-surface-elevated text-primary shadow-[0_30px_120px_rgba(0,0,0,0.7)]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-gold/25 p-5">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.28em] text-gold">
-                    Kontak
-                  </p>
-                  <h2 id="contact-popup-title" className="mt-1 text-xl font-extrabold">
-                    Guru Agama SMK YPM 14
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsContactOpen(false)}
-                  aria-label="Tutup"
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-black/20 text-primary transition hover:bg-gold/10"
-                >
-                  <X aria-hidden="true" className="h-5 w-5" />
-                </button>
-              </div>
-              <div className="space-y-3 p-5">
-                {contacts.map(({ name, role, phone }) => (
-                  <div
-                    key={name}
-                    className="rounded-2xl border border-gold/25 bg-surface p-4"
-                  >
-                    <p className="text-sm font-bold text-primary">{name}</p>
-                    <p className="text-xs text-primary/60">{role}</p>
-                    <a
-                      href={`tel:${phone.replace(/\s/g, '')}`}
-                      className="mt-2 inline-flex items-center gap-2 text-sm font-bold text-gold hover:underline"
-                    >
-                      <Phone aria-hidden="true" className="h-4 w-4" />
-                      {phone}
-                    </a>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </main>
+    </div>
   );
 }

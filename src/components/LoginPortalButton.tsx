@@ -1,43 +1,16 @@
-import { ChevronDown, GraduationCap, ShieldCheck, UsersRound } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { LoginDialog } from './LoginDialog';
+import { portals, type PortalKey } from '../data/portals';
 
-export type PortalKey = 'siswa' | 'orang-tua' | 'guru-admin';
-
-const portals = [
-  {
-    key: 'siswa',
-    label: 'Portal Siswa',
-    description: 'Jurnal ibadah dan progress ngaji',
-    icon: GraduationCap,
-  },
-  {
-    key: 'orang-tua',
-    label: 'Portal Orang Tua',
-    description: 'Verifikasi dan ringkasan anak',
-    icon: UsersRound,
-  },
-  {
-    key: 'guru-admin',
-    label: 'Portal Guru/Admin',
-    description: 'Input kelas dan laporan KPI',
-    icon: ShieldCheck,
-  },
-] satisfies Array<{
-  key: PortalKey;
-  label: string;
-  description: string;
-  icon: typeof GraduationCap;
-}>;
+export type { PortalKey } from '../data/portals';
 
 type LoginPortalButtonProps = {
-  onPortalOpen?: (portal: PortalKey) => void;
+  onSelectPortal?: (portal: PortalKey) => void;
 };
 
-export function LoginPortalButton({ onPortalOpen }: LoginPortalButtonProps) {
+export function LoginPortalButton({ onSelectPortal }: LoginPortalButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [loginRole, setLoginRole] = useState<PortalKey | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,7 +42,7 @@ export function LoginPortalButton({ onPortalOpen }: LoginPortalButtonProps) {
         aria-expanded={isOpen}
         aria-haspopup="menu"
         onClick={() => setIsOpen((current) => !current)}
-        className="flex min-h-11 items-center gap-1 rounded-full border border-primary/20 bg-primary px-2.5 py-1 text-[11px] font-bold text-black shadow-glow transition hover:bg-primary sm:min-h-11 sm:gap-2 sm:px-5 sm:text-sm"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-bold text-ink shadow-glow transition hover:bg-gold-bright"
       >
         Login
         <ChevronDown
@@ -87,55 +60,31 @@ export function LoginPortalButton({ onPortalOpen }: LoginPortalButtonProps) {
             exit={{ opacity: 0, scale: 0.95, y: -8 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
             role="menu"
-            className="absolute right-0 z-50 mt-3 w-[min(18rem,calc(100vw-2rem))] rounded-3xl border border-primary/15 bg-surface-hero/95 p-2 text-primary shadow-2xl shadow-black/50 backdrop-blur-xl"
+            aria-label="Pilih portal"
+            className="absolute right-0 z-50 mt-2 w-[min(19rem,calc(100vw-1.5rem))] rounded-2xl border border-gold/25 bg-surface-elevated p-2 text-primary shadow-2xl shadow-black/50"
           >
             {portals.map(({ key, label, description, icon: Icon }) => (
               <button
-                key={label}
+                key={key}
                 type="button"
                 role="menuitem"
                 onClick={() => {
                   setIsOpen(false);
-                  if (key === 'siswa' || key === 'orang-tua' || key === 'guru-admin') {
-                    setLoginRole(key);
-                  } else {
-                    onPortalOpen?.(key);
-                  }
+                  onSelectPortal?.(key);
                 }}
-                className="flex min-h-14 w-full items-start gap-3 rounded-2xl px-3 py-3 text-left transition hover:bg-primary/10 focus-visible:bg-primary/10"
+                className="flex min-h-14 w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-gold/10 focus-visible:bg-gold/10"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold/10 text-gold">
                   <Icon aria-hidden="true" className="h-5 w-5" />
                 </span>
-                <span>
-                  <span className="block text-sm font-bold">{label}</span>
-                  <span className="mt-1 block text-xs leading-snug text-primary/50">{description}</span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-primary">{label}</span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-muted">{description}</span>
                 </span>
               </button>
             ))}
           </motion.div>
         )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {loginRole ? (
-          <motion.div
-            key="login-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <LoginDialog
-              role={loginRole}
-              onClose={() => setLoginRole(null)}
-              onSuccess={() => {
-                setLoginRole(null);
-                onPortalOpen?.(loginRole);
-              }}
-            />
-          </motion.div>
-        ) : null}
       </AnimatePresence>
     </div>
   );

@@ -16,7 +16,9 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { features } from '../data/features';
 import { useAuth } from '../context/AuthContext';
-import { LoginPortalButton, type PortalKey } from './LoginPortalButton';
+import { LoginPortalButton } from './LoginPortalButton';
+import { LoginDialog } from './LoginDialog';
+import type { PortalKey } from '../data/portals';
 import { MuslimUtilitiesDialog } from './MuslimUtilitiesDialog';
 import { PortalWorkspace } from './PortalWorkspace';
 import { DashboardDialog } from './DashboardDialog';
@@ -56,6 +58,7 @@ const contacts = [
 export function PosterLanding() {
   const { profile } = useAuth();
   const [activePortal, setActivePortal] = useState<PortalKey | null>(null);
+  const [loginRole, setLoginRole] = useState<PortalKey | null>(null);
   const [isUtilitiesOpen, setIsUtilitiesOpen] = useState(false);
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -160,7 +163,7 @@ export function PosterLanding() {
                 <LayoutDashboard aria-hidden="true" className="h-2.5 w-2.5 sm:h-4 sm:w-4" />
                 <span className="hidden sm:inline">Dashboard</span>
               </button>
-              <LoginPortalButton onPortalOpen={setActivePortal} />
+              <LoginPortalButton onSelectPortal={setLoginRole} />
             </div>
           </header>
 
@@ -364,6 +367,16 @@ export function PosterLanding() {
       <PortalWorkspace activePortal={activePortal} profile={profile} onClose={() => setActivePortal(null)} />
       <MuslimUtilitiesDialog isOpen={isUtilitiesOpen} onClose={() => setIsUtilitiesOpen(false)} />
       <DashboardDialog isOpen={isDashboardOpen} onClose={() => setIsDashboardOpen(false)} />
+      {loginRole ? (
+        <LoginDialog
+          role={loginRole}
+          onClose={() => setLoginRole(null)}
+          onSuccess={() => {
+            setActivePortal(loginRole);
+            setLoginRole(null);
+          }}
+        />
+      ) : null}
 
       <AnimatePresence>
         {isMateriOpen && (

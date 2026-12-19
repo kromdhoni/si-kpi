@@ -50,7 +50,12 @@ service cloud.firestore {
         request.auth.uid == userId || isGuruOrAdmin()
       );
       allow update: if isAuth() && (
-        request.auth.uid == userId || isGuruOrAdmin()
+        // I2 fix: bekukan field otorisasi (role & nis) pada self-update — siswa tidak
+        // bisa escalate ke guru-admin atau impersonasi nis orang lain. Guru-admin bebas.
+        (request.auth.uid == userId
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.nis == resource.data.nis)
+        || isGuruOrAdmin()
       );
       allow delete: if isGuruOrAdmin();
     }
